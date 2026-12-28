@@ -66,13 +66,13 @@ h1{font-size:clamp(38px,11vw,58px);line-height:1.12;margin:0;font-weight:400}
 <style>
 #vanity{--body:light-dark(#d98e8c,#3d1423);--f1:light-dark(#fae3dc,#8a4757);--f2:light-dark(#efc8c0,#6d3040);--hi:light-dark(#fff,#c27f8c);--cave:light-dark(#5e2733,#12050a);--w1:light-dark(#e2b98f,#8d5f45);--w2:light-dark(#c28f63,#5f3a2c);--paper:light-dark(#fffaf1,#f7e6d9);--br1:#e6c283;--br2:#9c6b2c;background:linear-gradient(90deg,light-dark(#ffffff24,#ffffff0a),#fff0 40%,#43101f22),var(--body);padding:18px 0 24px;box-shadow:inset 0 13px 14px -9px #43101f80,inset 0 -7px 0 #43101f2e;position:relative}
 #drawers{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
-@media(min-width:760px){#drawers{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:760px){#drawers{grid-template-columns:repeat(3,1fr)}}
 #drawers button{display:block;position:relative;padding:0;height:100%;min-height:184px;border-radius:8px;text-align:center;color:#43101f}
 #drawers .cv{position:absolute;inset:0 4px 46px;border-radius:7px 7px 0 0;background:linear-gradient(100deg,#0004,#0000 40%),linear-gradient(var(--cave),color-mix(in srgb,var(--cave) 78%,var(--body)));display:flex;justify-content:center;align-items:flex-end;overflow:hidden;box-shadow:inset 8px 12px 14px -5px #12050acc,inset 0 0 0 1px #43101f40}
 #drawers .cv::before{content:"";position:absolute;inset:auto 11px 0;height:78px;background:linear-gradient(var(--w1) 3px,var(--w2) 3px,color-mix(in srgb,var(--w2) 70%,#43101f))}
 #drawers .cv::after{content:"";position:absolute;inset:auto 0 0;height:78px;background:linear-gradient(90deg,var(--w2),var(--w1) 6px,var(--w1) 10px,#0000 11px calc(100% - 11px),var(--w1) calc(100% - 10px),var(--w2));clip-path:polygon(9px 0,13px 0,5px 100%,0 100%,0 32px,100% 32px,100% 100%,calc(100% - 5px) 100%,calc(100% - 13px) 0,calc(100% - 9px) 0,100% 32px,0 32px)}
 #drawers svg{position:relative;flex:0 1 48px;width:48px;height:78px;margin:0 -3px;transform:translateY(-32px)}#drawers .lo{transform:translateY(-44px)}
-#drawers .bk,#drawers .ft{position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:flex-end}#drawers .bk svg{flex-basis:39px;width:39px;height:63px;margin:0 -4px;transform:translateY(-60px)}#drawers .bk .lo{transform:translateY(-68px)}
+#drawers .bk,#drawers .ft{position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:flex-end}#drawers .bk svg{flex-basis:39px;width:39px;height:63px;margin:0 -4px;transform:translateY(-60px)}#drawers .bk .lo{transform:translateY(-68px)}#drawers .sp{transform:translateY(-49px)}#drawers .bk .sp{transform:translateY(-74px)}
 #drawers .fr{position:absolute;inset:auto 0 0;height:98px;border-radius:7px;background:linear-gradient(150deg,var(--f1),var(--f2));box-shadow:7px 12px 15px -5px #43101f80,1px 2px 2px #43101f40,inset 1px 2px 0 var(--hi),inset -1px -2px 0 #43101f29;display:grid;justify-items:center;align-content:center;gap:9px}
 #drawers .fr::before{content:"";position:absolute;inset:8px;border-radius:4px;box-shadow:inset 2px 2px 3px #43101f38,inset -1px -1px 0 var(--hi),0 0 0 1px #43101f0d;opacity:.8}
 #drawers .fr::after{content:"";position:relative;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff6dc 8%,var(--br1) 34%,var(--br2) 88%);box-shadow:3px 5px 5px #43101f73,0 0 0 2px #43101f1f}
@@ -209,10 +209,13 @@ fieldset :checked+span{background:var(--ink);color:var(--bg)}fieldset :focus-vis
 
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const CATS={'化妝水':['toner',12],'精華液':['dropper',12],'乳液／乳霜':['jar',12],'眼霜':['jar',12],'面膜':['tube',12],'洗面乳／卸妝':['tube',12],'防曬':['tube',12],'粉底／遮瑕':['toner',12],'粉餅／眼影／腮紅':['compact',24],'睫毛膏／眼線':['mascara',3],'唇膏／唇彩':['lipstick',18],'香水':['perfume',36],'身體／頭髮':['toner',12],'其他':['jar',12]};
+const CATS={'化妝水':['toner',12],'精華液':['dropper',12],'乳液／乳霜':['jar',12],'眼霜':['jar',12],'面膜':['tube',12],'洗面乳／卸妝':['tube',12],'防曬':['tube',12],'粉底／遮瑕':['toner',12],'粉餅／眼影／腮紅':['compact',24],'睫毛膏／眼線':['mascara',3],'唇膏／唇彩':['lipstick',18],'香水':['perfume',36],'洗髮精／潤髮乳':['pump',12],'沐浴乳':['pump',12],'肥皂':['soap',12],'身體乳／護手霜':['tube',12],'身體／頭髮':['toner',12],'其他':['jar',12]};
 // 形狀：[瓶身路徑, 瓶蓋路徑, 內容物上緣, 下緣]
 const R=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${2*r-w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r-h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+const OLD=['身體／頭髮'];/* 舊分類：已記的照常顯示，新增時不再出現 */
 const SH={
+pump:[R(13,52,54,76,11),R(27,39,26,14,3)+'M37 40V25h-15q-7 0-8 8l-4-1q0-14 12-14h26q6 0 6 6v1H43v15z',58,128],
+soap:['M0 0','M0 0',0,0],
 dropper:['M18 128q-6 0-6-6V68q0-12 14-16v-8h28v8q14 4 14 16v54q0 6-6 6z',R(27,26,26,19,3)+R(33,3,14,25,7),56,128],
 toner:[R(15,38,50,90,9),R(25,12,30,27,3),44,128],
 jar:[R(7,82,66,46,11),R(4,62,72,21,5),84,128],
@@ -221,10 +224,10 @@ compact:['M9 97a31 31 0 1 0 62 0a31 31 0 1 0-62 0z','M9 45a31 31 0 1 1 62 0q0 12
 mascara:[R(27,64,26,64,6),R(27,6,26,59,6),66,128],
 lipstick:['M29 70V34q2-8 22-18v54z',R(21,68,38,60,4),16,70],
 perfume:[R(9,58,62,70,9),R(32,46,16,13,1)+R(25,20,30,27,4),62,128]};
-const COL={'化妝水':['#ee9680','#8c2f45'],'精華液':['#c06a24','#43101f'],'乳液／乳霜':['#f6c9a2','#c08a3e'],'眼霜':['#d69cc4','#74406f'],'面膜':['#8fb8a4','#3f6b59'],'洗面乳／卸妝':['#8fc1d6','#35627a'],'防曬':['#f5bd3d','#d06a24'],'粉底／遮瑕':['#d9a578','#43202a'],'粉餅／眼影／腮紅':['#e88791','#6d2338'],'睫毛膏／眼線':['#7a3b4c','#c08a3e'],'唇膏／唇彩':['#c4122f','#c08a3e'],'香水':['#e58fa6','#c08a3e'],'身體／頭髮':['#a894cf','#594682'],'其他':['#eeab8b','#8c2f45']};
+const COL={'化妝水':['#ee9680','#8c2f45'],'精華液':['#c06a24','#43101f'],'乳液／乳霜':['#f6c9a2','#c08a3e'],'眼霜':['#d69cc4','#74406f'],'面膜':['#8fb8a4','#3f6b59'],'洗面乳／卸妝':['#8fc1d6','#35627a'],'防曬':['#f5bd3d','#d06a24'],'粉底／遮瑕':['#d9a578','#43202a'],'粉餅／眼影／腮紅':['#e88791','#6d2338'],'睫毛膏／眼線':['#7a3b4c','#c08a3e'],'唇膏／唇彩':['#c4122f','#c08a3e'],'香水':['#e58fa6','#c08a3e'],'洗髮精／潤髮乳':['#7fb3b5','#2c5a60'],'沐浴乳':['#f0b27c','#a5623a'],'肥皂':['#f3d9a6','#8c2f45'],'身體乳／護手霜':['#c3afdf','#594682'],'身體／頭髮':['#a894cf','#594682'],'其他':['#eeab8b','#8c2f45']};
 let uid=0;
 /* [玻璃內縮比例, 標籤紙 x y 寬 高]；光一律從左上來 */
-const GL={toner:[.86,23,74,34,32],dropper:[.86,22,84,36,29],jar:[.88,24,96,32,20],perfume:[.84,24,80,32,28],tube:[1,26,46,28,36]};
+const GL={toner:[.86,23,74,34,32],dropper:[.86,22,84,36,29],jar:[.88,24,96,32,20],perfume:[.84,24,80,32,28],tube:[1,26,46,28,36],pump:[.87,24,76,32,32]};
 /* 打開的粉盒：粉用掉多少，就露出多少鐵盤 */
 const compact=(lq,cp,lv,n)=>{const q=Math.sqrt(lv),side='M5 107v8a35 11.5 0 0 0 70 0v-8z';
 return `<svg viewBox="0 0 80 130" aria-hidden="true"><clipPath id="${n}"><circle cx="40" cy="59" r="28"/></clipPath><clipPath id="${n}k"><path d="${side}"/></clipPath>
@@ -234,7 +237,14 @@ return `<svg viewBox="0 0 80 130" aria-hidden="true"><clipPath id="${n}"><circle
 <rect x="30" y="90" width="20" height="9" rx="2" fill="#a87430"/><rect x="30" y="90" width="20" height="3" rx="1.500" fill="#e6c283"/>
 <path d="${side}" fill="${cp}"/><g clip-path="url(#${n}k)"><path d="M0 0h80v130H0z" fill="url(#cg)"/></g><ellipse cx="40" cy="107" rx="35" ry="11.500" fill="${cp}"/><ellipse cx="40" cy="106.700" rx="34" ry="10.800" fill="none" stroke="#fff" stroke-width=".9" opacity=".35"/>
 <ellipse cx="40" cy="107" rx="28.500" ry="8.300" fill="#a87430"/><ellipse cx="40" cy="107.600" rx="27.300" ry="7.500" fill="#ddcdbd"/>${lv>0?`<ellipse cx="40" cy="107.600" rx="${27.3*q}" ry="${7.5*q}" fill="${lq}"/><ellipse cx="${40-7*q}" cy="${107.6-1.8*q}" rx="${13*q}" ry="${2.6*q}" fill="#fff" opacity=".28"/>`:''}</svg>`.replace(/(\.\d)00/g,'$1')};
-const pic=(cat,lv)=>{const k=CATS[cat]?cat:'其他',sh=CATS[k][0];if(sh==='compact')return compact(...COL[k],lv,'c'+uid++);const [b,c,t,e]=SH[sh],[lq,cp]=COL[k],n='c'+uid++,[g,...L]=GL[sh]||[1],my=(t+e)/2-(g<1?1.5:0),gy=g<1?1-9/(e-t+6):1,
+/* 肥皂越用越小，用完只剩皂盤 */
+const soap=(lq,cp,lv,n)=>{const k=Math.sqrt(lv),w=30+30*k,h=13+19*k,x=40-w/2,y=117-h,q=Math.min(10,h*.42),body=R(x,y,w,h,q),bub=[[17,66,5],[62,58,7],[52,72,3.5],[27,54,3]];
+return `<svg viewBox="0 0 80 130" aria-hidden="true"><clipPath id="${n}"><path d="${lv>0?body:'M0 0'}"/></clipPath><ellipse cx="54" cy="127" rx="42" ry="3.4" fill="url(#sd)"/>
+<g fill="#fff" fill-opacity=".5" stroke="#fff" stroke-width="1.2">${bub.map(([a,b,c])=>`<circle cx="${a}" cy="${b+(1-k)*14}" r="${c}"/>`).join('')}</g><g fill="#fff">${bub.map(([a,b,c])=>`<circle cx="${a-c*.35}" cy="${b+(1-k)*14-c*.35}" r="${c*.26}"/>`).join('')}</g>
+<ellipse cx="40" cy="116" rx="36" ry="5" fill="${cp}"/><ellipse cx="40" cy="115.4" rx="31" ry="3.4" fill="#43101f" opacity=".3"/>
+${lv>0?`<path d="${body}" fill="${lq}"/><g clip-path="url(#${n})"><path d="M0 ${y+h*.6}h80v60H0z" fill="#43101f" opacity=".1"/><path d="M0 0h80v130H0z" fill="url(#gl)"/><path d="M${x+q} ${y+2.6}h${w-2*q}" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/></g>${k>.45?`<rect x="${40-w*.27}" y="${y+h*.3}" width="${w*.54}" height="${h*.42}" rx="3" fill="none" stroke="${cp}" stroke-width="1.4" opacity=".38"/>`:''}`:''}
+<path d="M4 116a36 5 0 0 0 72 0l-7 9q-1 3-5 3H16q-4 0-5-3z" fill="${cp}"/><path d="M8 119q10 3.500 24 4" fill="none" stroke="#fff" stroke-width="1.400" stroke-linecap="round" opacity=".4"/></svg>`.replace(/(\.\d)00/g,'$1')};
+const pic=(cat,lv)=>{const k=CATS[cat]?cat:'其他',sh=CATS[k][0];if(sh==='soap')return soap(...COL[k],lv,'c'+uid++);if(sh==='compact')return compact(...COL[k],lv,'c'+uid++);const [b,c,t,e]=SH[sh],[lq,cp]=COL[k],n='c'+uid++,[g,...L]=GL[sh]||[1],my=(t+e)/2-(g<1?1.5:0),gy=g<1?1-9/(e-t+6):1,
  T=`translate(${40*(1-g)} ${my*(1-gy)}) scale(${g} ${gy})`,y0=my+(e-my)*gy,y1=my+(t-my)*gy,y=y0-(y0-y1)*lv;
 return `<svg viewBox="0 0 80 130" aria-hidden="true"><clipPath id="${n}"><path d="${b}"/></clipPath><clipPath id="${n}i"><path d="${b}" transform="${T}"/></clipPath><clipPath id="${n}k"><path d="${c}"/></clipPath>
 <g fill="#43101f" opacity=".1" transform="translate(13 3)"><path d="${b}"/><path d="${c}"/></g><ellipse cx="54" cy="127.5" rx="44" ry="3.4" fill="url(#sd)"/>
@@ -289,11 +299,11 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),Q=
 const take=(x,n,p)=>{if(n>=Q(x)){put({...x,...p});return()=>put(x)}const y={...x,...p,id:newId(),qty:n,rem:''};put({...x,qty:Q(x)-n});put(y);return()=>{drop(y.id);put(x)}};
 const locs=all0=>[...new Set([...all().filter(x=>!x.done).map(x=>x.loc).filter(Boolean),...(all0?['梳妝台','浴室','冰箱','抽屜','隨身包']:[])])].slice(0,8);
 const VD={yes:'會回購',ok:'普通',no:'不買了'};
-const GRP={'臉部保養':['化妝水','精華液','乳液／乳霜','眼霜','面膜'],'清潔防曬':['洗面乳／卸妝','防曬'],'彩妝':['粉底／遮瑕','粉餅／眼影／腮紅','睫毛膏／眼線','唇膏／唇彩'],'身體香氛':['身體／頭髮','香水','其他']};
+const GRP={'臉部保養':['化妝水','精華液','乳液／乳霜','眼霜','面膜'],'清潔防曬':['洗面乳／卸妝','防曬'],'彩妝':['粉底／遮瑕','粉餅／眼影／腮紅','睫毛膏／眼線','唇膏／唇彩'],'洗髮沐浴':['洗髮精／潤髮乳','沐浴乳','肥皂'],'身體香氛':['身體乳／護手霜','香水','身體／頭髮'],'其他':['其他']};
 /* 照瓶數擺：4 瓶內一排，5 瓶以上分前後兩排，最多畫 9 瓶；最快到期的在前排 */
-const jars=a=>{const l=a.flatMap(x=>Array(Math.min(Q(x),9)).fill(x)).slice(0,9),n=l.length,f=n<=4?n:Math.min(4,n>>1),one=x=>pic(x.cat,lvl(due(x))).replace('<svg',CATS[x.cat]&&CATS[x.cat][0]!=='jar'?'<svg':'<svg class="lo"');
+const jars=a=>{const l=a.flatMap(x=>Array(Math.min(Q(x),9)).fill(x)).slice(0,9),n=l.length,f=n<=4?n:Math.min(4,n>>1),one=x=>pic(x.cat,lvl(due(x))).replace('<svg',CATS[x.cat]?.[0]==='soap'?'<svg class="lo sp"':CATS[x.cat]&&CATS[x.cat][0]!=='jar'?'<svg':'<svg class="lo"');
  return (n>f?`<span class="bk">${l.slice(f).map(one).join('')}</span>`:'')+`<span class="ft">${l.slice(0,f).map(one).join('')}</span>`};
-const grp=x=>Object.keys(GRP).find(g=>GRP[g].includes(x.cat))||'身體香氛';
+const grp=x=>Object.keys(GRP).find(g=>GRP[g].includes(x.cat))||'其他';
 let tab='all',place='',group='',fresh='',tt;
 const TABS={all:['使用中',x=>!x.done],soon:['快到期',x=>{const d=due(x);return !x.done&&d&&d.left<=90}],sealed:['未開封',x=>!x.done&&!x.opened],done:['紀錄',x=>x.done]};
 function toast(t,undo){const e=$('toast'),b=e.lastElementChild;(document.querySelector('dialog[open]')||document.body).append(e);e.firstElementChild.textContent=t;b.hidden=!undo;b.onclick=()=>{e.hidden=true;undo()};e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,8000)}
@@ -327,7 +337,7 @@ function render(){
 /* 表單 */
 const F=['name','brand','cat','exp','mfg','life','opened','pao','qty','loc','note'];let editing=null,paoTouched=false;
 const opts=(a,none)=>`<option value="">${none}</option>`+a.map(n=>`<option value="${n}">${n%12?n+' 個月':n+' 個月（'+n/12+' 年）'}</option>`).join('');
-$('cat').innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
+$('cat').innerHTML=Object.entries(GRP).map(([g,a])=>{const o=a.filter(c=>!OLD.includes(c)).map(c=>`<option>${c}</option>`).join('');return a.length>1?`<optgroup label="${g}">${o}</optgroup>`:o}).join('');
 $('pao').innerHTML=opts([3,6,9,12,18,24,30,36,48],'不確定');$('qty').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} 瓶</option>`).join('');$('life').innerHTML=opts([12,18,24,30,36,48,60],'請選擇');
 const setV=(k,v)=>{const e=$(k);v=String(v??'');if(e.tagName==='SELECT'&&v&&![...e.options].some(o=>o.value===v))e.add(new Option(k==='cat'?v:v+(k==='qty'?' 瓶':' 個月'),v));e.value=v};
 const read=()=>{const o={};F.forEach(k=>o[k]=$(k).value.trim());o.pao=+o.pao||0;o.life=+o.life||0;o.qty=+o.qty||1;if($('m2').checked)o.exp='';else{o.mfg='';o.life=0}return o};
@@ -400,7 +410,7 @@ function view(x){mode='view';const u=due(x),l=u&&leftTxt(u.left),b=(a,t)=>`<butt
 /* 同名只留最近一次的評價 */
 const past=c=>{const m={};all().filter(x=>x.done&&(!c||x.cat===c)).sort((a,b)=>a.done.localeCompare(b.done)).forEach(x=>{const o=m[x.name];m[x.name]={...x,again:x.again||o?.again||''}});return Object.values(m).reverse()};
 let pcat='';
-function check(){const use=all().filter(x=>!x.done),of=c=>use.filter(x=>x.cat===c),sealed=a=>sum(a.filter(x=>!x.opened)),cs=[...new Set([...Object.keys(CATS),...use.map(x=>x.cat)])];
+function check(){const use=all().filter(x=>!x.done),of=c=>use.filter(x=>x.cat===c),sealed=a=>sum(a.filter(x=>!x.opened)),cs=[...new Set([...Object.keys(CATS).filter(c=>!OLD.includes(c)),...use.map(x=>x.cat)])];
  const want=past().filter(x=>x.again==='yes'&&!use.some(y=>y.name===x.name)),buy=x=>`<button class="line" style="flex:none;align-self:center" data-a="again" data-id="${esc(x.id)}">買了</button>`;
  let out='<p class="none" style="padding:14px 0 0">點一下想買的種類，看看家裡還有什麼。</p>'+(want.length?`<h2 style="margin:22px 0 4px">回購清單</h2><p class="hint" style="margin:0">說過會回購、現在架上沒有的</p><ul class="rows">${want.map(x=>`<li><div>${esc(x.name)}<br><small>${[x.brand,x.cat].filter(Boolean).map(esc).join('・')}</small></div>${buy(x)}</li>`).join('')}</ul>`:'');
  if(pcat){const old=past(pcat),a=of(pcat).sort((p,q)=>(due(p)?.d||'9').localeCompare(due(q)?.d||'9')),n=sealed(a),ok=sum(a.filter(x=>!x.opened&&!(due(x)?.left<0))),o=sum(a)-n,y=today().slice(0,4),t=sum(all().filter(x=>x.cat===pcat&&x.how==='tossed'&&x.done.startsWith(y)));
@@ -539,7 +549,7 @@ if(!window.claude?.use&&!solo&&(apple||droid)){const li=(i,t)=>`<li><svg viewBox
  T.push([null,'最後，放到主畫面',apple?'先加到主畫面，再從那個圖示打開開始記。主畫面版和 Safari 裡的紀錄是分開的，也比較不會被系統清掉。':'像 App 一樣，從主畫面點一下就能打開。',()=>`${T[0][3]()}<ol class="how">${apple?li('<path d="M12 15V3.5M8 7l4-4 4 4M8 10H5.5v11h13V10H16"/>','點 Safari 的分享按鈕，有些版本收在「⋯」裡'):li('<path d="M12 5v.01M12 12v.01M12 19v.01"/>','點 Chrome 右上角的選單')}${li(plus,apple?'往下滑，選「加入主畫面」':'選「加到主畫面」')}</ol><p style="font-size:14px;color:var(--soft)">從 LINE 或 IG 打開的話，先改用${apple?' Safari':' Chrome'} 打開。</p>`])}
 if(!window.claude?.use)navigator.storage?.persist?.().catch(()=>{});
 /* 自己的網站：回到畫面時看有沒有新版，沒有正在填東西才重新載入 */
-const VER='1.4';
+const VER='1.5';
 async function fresh2(){if(window.claude?.use||!/^https?:/.test(location.protocol)||document.hidden)return;try{const r=await fetch('version.txt',{cache:'no-store'}),v=(await r.text()).trim();
  if(!r.ok||!/^\d+(\.\d+)+$/.test(v)||v===VER||document.querySelector('dialog[open]')||!$('tour').hidden||sessionStorage.getItem('jar-v')===v)return;sessionStorage.setItem('jar-v',v);location.reload()}catch{}}
 fresh2();document.addEventListener('visibilitychange',fresh2);
