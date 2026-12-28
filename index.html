@@ -123,8 +123,10 @@ details div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .do{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.do button{border:1.5px solid var(--line);flex:1 0 auto}.do button:first-child{background:var(--main);border-color:var(--main);color:var(--on)}
 .vote{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.vote button{border:1.5px solid var(--line);border-radius:16px;min-height:54px;padding:0 6px}.vote [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .bye{text-align:center}.bye .arch{width:150px;height:210px;margin:4px auto 16px;border-radius:75px 75px 14px 14px;align-items:flex-end}.bye .arch svg{width:114px;height:185px;margin-bottom:15px;animation:set .6s cubic-bezier(.2,.9,.3,1.2)}@keyframes set{from{transform:translateY(-70px) rotate(-7deg);opacity:0}}.bye p{margin:0 0 4px;color:var(--soft)}
+#sync{background:var(--card);border-radius:22px;padding:18px;margin-top:34px;box-shadow:0 1px 0 var(--line)}#sync p{margin:0;font-size:18px;line-height:1.4;overflow-wrap:anywhere}#sync small{display:block;font-size:14px;color:var(--soft);line-height:1.5;margin-top:3px}#sync div{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+#foot{font-size:14px;color:var(--soft);margin:0;padding:6px 0 110px}#foot a{color:inherit}
 #nudge{background:var(--tint);border-radius:22px;padding:16px 18px;margin-top:34px}#nudge p{margin:0 0 10px;font-size:18px}#nudge small{display:block;font-size:14px;color:var(--soft)}#nudge div{display:flex;gap:6px}
-#stat{font-size:14px;color:var(--soft);padding-bottom:120px;margin:8px 0}
+#stat{font-size:14px;color:var(--soft);margin:8px 0}
 #add{display:block;width:100%;min-height:54px;border-radius:27px;font-size:18px;margin:18px 0 0}
 #fab{position:fixed;z-index:4;right:max(16px,calc((100vw - 884px)/2));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 10px 24px -8px #43101fb0}
 #fab svg{width:26px;stroke:var(--on);stroke-width:2.6;stroke-linecap:round}
@@ -137,10 +139,12 @@ details div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 <div class="cats" id="places"></div>
 <div id="list"></div>
 <div id="nudge" hidden></div>
+<section id="sync" hidden></section>
 <details id="bkbox"><summary>備份與還原</summary>
 <p class="hint" style="margin:0 0 4px">備份會把所有紀錄存成一個檔案。換手機時，在新手機打開這個網頁，選那個檔案就會回來。</p>
 <div><button class="line" id="bkout">存成檔案</button><button class="line" id="bkin">從檔案還原</button><input type="file" id="bkf" accept=".json,application/json" hidden></div></details>
 <p id="stat"></p>
+<p id="foot">瓶瓶有期是記錄保養品、化妝品效期的免費小工具。<a href="privacy.html" id="pv2">隱私權說明</a></p>
 </main></div>
 
 <style>
@@ -254,15 +258,18 @@ const KEY='jar-expiry-v1';let local={},remote={},col=null,state='連線中…';
 try{local=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(local));return true}catch{return false}};
 const all=()=>Object.values({...remote,...local});
+let gone={};try{gone=JSON.parse(localStorage.getItem(KEY+'-del'))||{}}catch{}
+const keepGone=()=>{try{localStorage.setItem(KEY+'-del',JSON.stringify(gone))}catch{}};
+let soon=()=>{};
 const chain={};
 const queue=(id,fn)=>chain[id]=(chain[id]||Promise.resolve()).then(fn);
 async function put(x){
- local[x.id]=x;const ok=keep();render();
+ x={...x,u:Date.now()};local[x.id]=x;const ok=keep();render();soon();
  if(!col){if(!ok)toast('這個瀏覽器不能儲存，關掉頁面後紀錄會不見');return}
  await queue(x.id,async()=>{try{await col.doc(x.id).set(x);if(local[x.id]===x){remote[x.id]=x;delete local[x.id];keep()}}catch{toast('暫時連不上，先存在這台裝置')}render()});
 }
 async function drop(id){
- const x=local[id]||remote[id];delete local[id];delete remote[id];keep();render();
+ gone[id]=Date.now();keepGone(); const x=local[id]||remote[id];delete local[id];delete remote[id];keep();render();soon();
  if(col)await queue(id,async()=>{try{await col.doc(id).delete()}catch{remote[id]=x;render();toast('沒有刪除成功，請再試一次')}});
 }
 async function connect(){
@@ -314,7 +321,7 @@ function render(){
  const L=(tab==='done'?A.filter(x=>x.done).sort((a,b)=>b.done.localeCompare(a.done)):use.filter(TABS[tab][1]).filter(x=>(!place||x.loc===place)&&(!group||grp(x)===group))).filter(hit);
  const G=tab==='done'?[['已經離開架上的',()=>1]]:[['已過期',d=>d&&d.left<0],['30 天內要用完',d=>d&&d.left>=0&&d.left<=30],['3 個月內',d=>d&&d.left>30&&d.left<=90],['還不急',d=>d&&d.left>90],['日期待補',d=>!d]];
  $('list').innerHTML=G.map(([t,f])=>{const g=L.filter(x=>f(due(x)));return g.length?`<h2>${t}</h2><div class="grid">${g.map(row).join('')}</div>`:''}).join('')||(A.length?`<p class="none">${q?'找不到符合的瓶罐。':'這一區目前沒有東西。'}</p>`:'');
- $('stat').textContent=state+(window.claude?.use?'':`　版本 ${VER}`);nudge();
+ $('stat').textContent=state+(window.claude?.use?'':`　版本 ${VER}`);if(acct())$('stat').textContent=`版本 ${VER}`;nudge();syncUI();
 }
 
 /* 表單 */
@@ -353,6 +360,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  rem:()=>remind(x),
  del:()=>{drop(x.id);toast(`刪掉「${x.name}」${Q(x)>1?` ${Q(x)} 瓶`:''}了`,undo)},
  back:()=>{put({...x,done:'',how:'',again:''});toast('放回架上了',undo)}})[b.dataset.a]()});
+const clean=r=>{const D=/^\d{4}-\d\d-\d\d$/,dt=v=>D.test(v)?v:'';if(!r?.name||!/^[a-z0-9]{4,40}$/.test(r.id))return null;
+ return{id:r.id,name:String(r.name),brand:String(r.brand||''),cat:String(r.cat||'其他'),note:String(r.note||''),loc:String(r.loc||''),again:VD[r.again]?r.again:'',exp:dt(r.exp),mfg:dt(r.mfg),opened:dt(r.opened),done:dt(r.done),life:+r.life||0,pao:+r.pao||0,qty:Math.max(1,Math.floor(+r.qty)||1),how:r.how==='tossed'?'tossed':r.done?'used':'',rem:dt(r.rem),created:+r.created||0,u:+r.u||0}};
 /* 備份：存成檔案／從檔案還原 */
 const memo=(k,v)=>{try{if(v===undefined)return localStorage.getItem(KEY+k);localStorage.setItem(KEY+k,v)}catch{return null}};
 async function backup(){const a=all();if(!a.length)return toast('還沒有紀錄可以備份');
@@ -364,14 +373,13 @@ async function backup(){const a=all();if(!a.length)return toast('還沒有紀錄
  }catch(e){if(e?.code!=='declined'&&e?.name!=='AbortError')toast('這裡不能存檔，請用瀏覽器打開再試')}}
 $('bkout').onclick=backup;$('bkin').onclick=()=>$('bkf').click();
 $('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const o=JSON.parse(await f.text()),a=Array.isArray(o)?o:o.items;if(!Array.isArray(a))throw 0;const D=/^\d{4}-\d\d-\d\d$/,dt=v=>D.test(v)?v:'',L=[];
- for(const r of a){if(!r?.name||!/^[a-z0-9]{4,40}$/.test(r.id))continue;L.push({id:r.id,name:String(r.name),brand:String(r.brand||''),cat:String(r.cat||'其他'),note:String(r.note||''),loc:String(r.loc||''),again:VD[r.again]?r.again:'',exp:dt(r.exp),mfg:dt(r.mfg),opened:dt(r.opened),done:dt(r.done),life:+r.life||0,pao:+r.pao||0,qty:Math.max(1,Math.floor(+r.qty)||1),how:r.how==='tossed'?'tossed':r.done?'used':'',rem:dt(r.rem),created:+r.created||Date.now()})}
+ try{const o=JSON.parse(await f.text()),a=Array.isArray(o)?o:o.items;if(!Array.isArray(a))throw 0;const L=a.map(clean).filter(Boolean);
  if(!L.length)throw 0;const same=L.filter(x=>get(x.id)).length;mode='bk';
  pane(`<h2>還原 ${L.length} 筆紀錄？</h2><p>${same?`其中 ${same} 筆這裡已經有了，會換成備份檔裡的內容。`:''}${all().length?'其他原有的紀錄不會動。':'還原後就能接著用。'}</p><div class="ways"><button class="main" id="bkgo">還原</button></div>`);
  $('bkgo').onclick=()=>{$('d2').close();L.forEach(put);toast(`還原了 ${L.length} 筆紀錄`)}}
  catch{toast('這不是瓶瓶有期的備份檔')}};
 /* 只存在這支手機時，記滿 5 筆且超過 30 天沒備份才提醒 */
-function nudge(){const n=all().length,b=memo('-bk'),z=memo('-bkz'),old=d=>num(today())-num(d);const on=!window.claude?.use&&n>=5&&(!b||old(b)>=30)&&(!z||old(z)>=14);$('nudge').hidden=!on;
+function nudge(){const n=all().length,b=memo('-bk'),z=memo('-bkz'),old=d=>num(today())-num(d);const on=!window.claude?.use&&!acct()&&n>=5&&(!b||old(b)>=30)&&(!z||old(z)>=14);$('nudge').hidden=!on;
  if(on)$('nudge').innerHTML=`<p>${b?`已經 ${old(b)} 天沒備份了`:`記了 ${n} 筆，還沒備份過`}<small>紀錄只存在這支手機，清除瀏覽資料就會不見。</small></p><div><button class="main" id="nb">現在備份</button><button id="nz">晚點再說</button></div>`}
 $('nudge').onclick=e=>{if(e.target.id==='nb')backup();if(e.target.id==='nz'){memo('-bkz',today());nudge()}};
 /* 面板 */
@@ -453,6 +461,70 @@ $('pan').addEventListener('change',e=>{const t=e.target,keepIt=(k,v)=>{try{local
  if(t.id==='lead'){lead=+t.value;keepIt('-lead',lead);sheet()}else if(t.id==='rmt'){tm=t.value||'09:00';keepIt('-time',tm)}else if(t.type==='checkbox'){t.checked?picked.add(t.value):picked.delete(t.value);const n=chosen().length,b=$('goics');b.disabled=!n;b.textContent=n?`把 ${n} 個提醒加到行事曆`:'先勾選要提醒的'}});
 window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+/* ===== Google 登入與同步（只在自己的網站）=====
+   每個人的紀錄存在自己 Google 雲端硬碟的 App 專用資料夾，一個檔案 bottles.json。
+   合併：同一瓶以最後修改的為準，刪除也會同步。每台裝置都留有完整紀錄，就算同時寫入，下次同步也會補回來。 */
+var gReady=false,sy={st:'',msg:'',at:0,busy:false,again:false,timer:0},tok=null;
+function acct(){return window.claude?.use?null:memo('-acct')}
+const fail=(code,msg)=>Object.assign(new Error(msg),{code});
+async function token(){if(tok&&tok.x>Date.now()+6e4)return tok.t;
+ let r;try{r=await fetch('/auth/token',{method:'POST',cache:'no-store'})}catch{throw fail('net','連不上網路')}
+ if(r.status===401)throw fail('auth','登入已失效');if(!r.ok)throw fail('net','Google 暫時沒有回應');
+ const j=await r.json();tok={t:j.token,x:Date.now()+j.expires*1e3,e:j.email};return tok.t}
+async function drive(path,o={}){const t=await token();let r;
+ try{r=await fetch('https://www.googleapis.com/'+path,{...o,cache:'no-store',signal:AbortSignal.timeout?.(4e4),headers:{...o.headers,Authorization:'Bearer '+t}})}catch{throw fail('net','連不上 Google 雲端硬碟')}
+ if(r.status===401){tok=null;throw fail('retry','')}if(r.status===412||r.status===409)throw fail('retry','');
+ if(r.status===507||(r.status===403&&/storageQuota/i.test(await r.clone().text())))throw fail('full','你的 Google 雲端硬碟滿了');
+ if(!r.ok)throw fail('net','Google 雲端硬碟回應錯誤 '+r.status);return r}
+const FILE='bottles.json',canon=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
+function merge(A,dA,B,dB){const del={},out={},cut=Date.now()-400*864e5;
+ for(const d of[dA,dB])for(const[k,v]of Object.entries(d||{}))if(v>cut)del[k]=Math.max(del[k]||0,+v||0);
+ for(const id of new Set([...Object.keys(A),...Object.keys(B)])){const a=A[id],b=B[id],w=!a?b:!b?a:(a.u||0)!==(b.u||0)?((a.u||0)>(b.u||0)?a:b):canon(a)>=canon(b)?a:b;
+  if((del[id]||0)>=(w.u||0)&&del[id])continue;delete del[id];out[id]=w}
+ return{items:out,del}}
+const same=(a,b)=>{const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(i=>b[i]&&canon(a[i])===canon(b[i]))};
+async function readCloud(){const j=await(await drive(`drive/v3/files?spaces=appDataFolder&pageSize=50&fields=files(id,name,version)&q=${encodeURIComponent(`name='${FILE}'`)}`)).json(),fs=(j.files||[]).sort((a,b)=>a.id<b.id?-1:1);
+ let items={},del={};const docs=[];for(const f of fs){let d;try{d=await(await drive(`drive/v3/files/${f.id}?alt=media`)).json()}catch(e){if(e.code)throw e;throw fail('bad','雲端上的紀錄讀不出來')}
+  if(d?.app!=='every-bottle')throw fail('bad','雲端上的紀錄格式不對');const m={};for(const r of d.items||[]){const c=clean(r);if(c)m[c.id]=c}docs.push(m);({items,del}=merge(items,del,m,d.deleted||{}))}
+ return{items,del,file:fs[0]||null,extra:fs.length>1,raw:canon(del)}}
+async function writeCloud(c,items,del){const body=JSON.stringify({app:'every-bottle',v:1,saved:new Date().toISOString(),items:Object.values(items),deleted:del});
+ if(c.file){const now=await(await drive(`drive/v3/files/${c.file.id}?fields=version`)).json();if(String(now.version)!==String(c.file.version))throw fail('retry','');
+  await drive(`upload/drive/v3/files/${c.file.id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body})}
+ else{const b='eb'+Math.random().toString(36).slice(2);await drive('upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:FILE,parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`})}}
+async function once(){await token();if(tok.e&&tok.e!==acct())throw fail('auth','登入的帳號不一樣');
+ const c=await readCloud();local=Object.fromEntries(Object.values(local).map(clean).filter(Boolean).map(x=>[x.id,x]));const m=merge(local,gone,c.items,c.del),changed=!same(local,m.items);
+ local=m.items;gone=m.del;keep();keepGone();if(changed)render();
+ if(!c.file||!same(c.items,m.items)||c.raw!==canon(m.del))await writeCloud(c,m.items,m.del)}
+async function cloudSync(hand){if(!gReady||!acct())return;if(sy.busy){sy.again=true;return}
+ clearTimeout(sy.timer);sy.busy=true;sy.st='busy';syncUI();
+ try{for(let i=0;;i++){try{await once();break}catch(e){if(e.code==='retry'&&i<3){await new Promise(r=>setTimeout(r,300+Math.random()*700));continue}throw e}}
+  sy.st='ok';sy.at=Date.now();memo('-syncat',sy.at);if(hand===true)toast('同步好了')}
+ catch(e){sy.st=e.code==='auth'?'auth':'err';sy.msg=e.message||'同步沒有完成';if(hand===true)toast(sy.st==='auth'?'要重新登入 Google':sy.msg)}
+ finally{sy.busy=false;syncUI();if(sy.again){sy.again=false;soon()}}}
+if(!window.claude?.use)soon=()=>{if(!gReady||!acct())return;if(sy.st==='ok')sy.st='wait';syncUI();clearTimeout(sy.timer);sy.timer=setTimeout(cloudSync,1800)};
+function syncUI(){const e=$('sync');if(!e)return;const a=acct();e.hidden=!gReady&&!a||!!window.claude?.use;if(e.hidden)return;
+ const at=sy.at||+memo('-syncat')||0,ago=!at?'':Date.now()-at<9e4?'剛剛同步過':`上次同步 ${new Date(at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`;
+ e.innerHTML=!a?'<p>換手機也不怕<small>用 Google 帳號登入，紀錄會存進你自己的雲端硬碟，手機和電腦看到同一份。不登入也能照常用。</small></p><div><button class="main" id="gin">用 Google 帳號登入</button></div>'
+ :sy.st==='auth'?`<p>要重新登入 Google<small>紀錄都還在這支手機裡，登入後會自動補上去。</small></p><div><button class="main" id="gin">重新登入</button><button id="gout">登出</button></div>`
+ :`<p>${{busy:'同步中…',wait:'等一下會同步',err:'還沒同步成功'}[sy.st]||'紀錄已同步'}<small>${esc(a)}${sy.st==='err'?`<br>${esc(sy.msg)}，紀錄先存在這支手機，會自動再試。`:ago?`<br>${ago}`:''}</small></p><div><button class="line" id="gnow">立即同步</button><button id="gout">登出</button></div>`}
+$('sync').onclick=e=>{const i=e.target.id;if(i==='gin')location.assign('/auth/login');if(i==='gnow')cloudSync(true);
+ if(i==='gout'){mode='out';pane('<h2>登出 Google</h2><p>雲端上的紀錄會留著，下次登入就會回來。這支手機上的呢？</p><div class="ways"><button class="main" id="ok1">留在這支手機</button><button class="line" id="ok2">從這支手機清掉</button></div>');
+  const bye2=async wipe=>{if(wipe&&sy.st!=='auth'){await cloudSync();if(sy.st!=='ok')return toast('還沒同步成功，先不清掉，以免紀錄不見')}
+   if(wipe&&sy.st==='auth')return toast('要先重新登入同步一次，才能放心清掉');
+   try{await fetch('/auth/logout',{method:'POST'})}catch{return toast('連不上網路，等一下再登出')}
+   tok=null;try{localStorage.removeItem(KEY+'-acct');localStorage.removeItem(KEY+'-syncat')}catch{}sy.st='';sy.at=0;if(wipe){local={};gone={};keep();keepGone()}$('d2').close();render();toast('登出了')};
+  $('ok1').onclick=()=>bye2(false);$('ok2').onclick=()=>bye2(true)}};
+/* 登入回來：第一次或同一個帳號就直接合併；換了帳號而且這裡有紀錄，先問 */
+async function signedIn(){try{await token()}catch(e){toast('登入沒有完成，請再試一次');return}
+ const old=memo('-last'),e=tok.e||'Google 帳號',go=async()=>{memo('-acct',e);memo('-last',e);await cloudSync();render();if(sy.st==='ok')toast(`登入好了，共 ${all().length} 筆紀錄`)};
+ if(old&&old!==e&&all().length){mode='sw';pane(`<h2>換了一個帳號</h2><p>這支手機上的 ${all().length} 筆紀錄，原本屬於 ${esc(old)}。要一起放進 ${esc(e)} 嗎？</p><div class="ways"><button class="main" id="ok1">不要，只看新帳號的</button><button class="line" id="ok2">一起放進去</button></div>`);
+  $('ok1').onclick=()=>{$('d2').close();local={};gone={};keep();keepGone();go()};$('ok2').onclick=()=>{$('d2').close();gone={};keepGone();go()}}else go()}
+async function initSync(){if(window.claude?.use)$('foot').hidden=true;if(window.claude?.use||!/^https?:/.test(location.protocol))return;const h=location.hash.match(/^#login-(\w+)$/)?.[1];if(h)history.replaceState(null,'',location.pathname);
+ try{gReady=(await(await fetch('/auth/ready',{cache:'no-store'})).json()).ready===true}catch{gReady=!!acct()}
+ syncUI();if(h==='ok')return signedIn();
+ if(h){mode='';pane(h==='scope'?'<h2>還差一步</h2><p>Google 登入畫面上，要把「查看、建立及刪除此應用程式在您 Google 雲端硬碟中的設定資料」那一格打勾，紀錄才存得進去。它只能碰到瓶瓶有期自己的資料，看不到你其他檔案。</p><div class="ways"><button class="main" id="gagain">再登入一次</button></div>':`<h2>登入沒有完成</h2><p>${h==='denied'?'你取消了登入。不登入也能照常用。':'Google 沒有回應，等一下再試試看。'}</p>`);const b=$('gagain');if(b)b.onclick=()=>location.assign('/auth/login')}
+ cloudSync()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-sy.at>3e4)cloudSync()});addEventListener('online',()=>cloudSync());
 /* 使用導覽 */
 const PAO='<div class="pao"><svg viewBox="0 0 66 60" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 26h42v26a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z"/><path d="m9 17 42-11 2.2 8L11 25z"/><text x="33" y="47" text-anchor="middle" font-size="16" fill="currentColor" stroke="none">12M</text></svg><span>包裝背面有這個「開蓋罐子」，12M 就是開封後 12 個月內用完。</span></div>';
 const T=[[null,'歡迎來到瓶瓶有期','把家裡的保養品、化妝品記進來，它會告訴你哪瓶該先用完，不再放到過期才發現。',()=>'<img class="lg" alt="" src="data:image/webp;base64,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">'],
@@ -460,14 +532,14 @@ const T=[[null,'歡迎來到瓶瓶有期','把家裡的保養品、化妝品記�
 [()=>$('shelf').hidden?$('empty'):$('shelf'),'最該先用的，擺在檯面上','瓶子裡剩得越少，代表離到期越近。紅色標籤是今天到期或已經過期的。'],
 ['#vanity','其他的收在抽屜裡','依種類自動歸位，點一格就只看那一類。'],
 ['.tools','買之前，先查一下','看看家裡還有幾瓶沒開、哪瓶說過不買了。「全部提醒」可以把到期日加進手機行事曆，時間到就會通知你。'],
-['#bkbox','記得備份',()=>window.claude?.use?'換到別的地方用時，把紀錄存成檔案帶過去就好。':'紀錄只存在這支手機的瀏覽器裡，不會存到網站上，別人也看不到。偶爾在這裡存成檔案，換手機也不怕。']];
+[()=>$('sync').hidden?$('bkbox'):$('sync'),'記得備份',()=>gReady?'用 Google 帳號登入，紀錄會存進你自己的雲端硬碟，換手機也會回來。不登入也能用，只是要記得偶爾存成檔案。':window.claude?.use?'換到別的地方用時，把紀錄存成檔案帶過去就好。':'紀錄只存在這支手機的瀏覽器裡，不會存到網站上，別人也看不到。偶爾在這裡存成檔案，換手機也不怕。']];
 /* 加到主畫面：只在自己的網站、還沒加過時出現。iPhone 主畫面版和 Safari 的紀錄是分開的，所以要先加再記 */
 const solo=matchMedia('(display-mode:standalone)').matches||navigator.standalone,apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),droid=/Android/i.test(navigator.userAgent);
 if(!window.claude?.use&&!solo&&(apple||droid)){const li=(i,t)=>`<li><svg viewBox="0 0 24 24">${i}</svg><span>${t}</span></li>`,plus='<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>';
  T.push([null,'最後，放到主畫面',apple?'先加到主畫面，再從那個圖示打開開始記。主畫面版和 Safari 裡的紀錄是分開的，也比較不會被系統清掉。':'像 App 一樣，從主畫面點一下就能打開。',()=>`${T[0][3]()}<ol class="how">${apple?li('<path d="M12 15V3.5M8 7l4-4 4 4M8 10H5.5v11h13V10H16"/>','點 Safari 的分享按鈕，有些版本收在「⋯」裡'):li('<path d="M12 5v.01M12 12v.01M12 19v.01"/>','點 Chrome 右上角的選單')}${li(plus,apple?'往下滑，選「加入主畫面」':'選「加到主畫面」')}</ol><p style="font-size:14px;color:var(--soft)">從 LINE 或 IG 打開的話，先改用${apple?' Safari':' Chrome'} 打開。</p>`])}
 if(!window.claude?.use)navigator.storage?.persist?.().catch(()=>{});
 /* 自己的網站：回到畫面時看有沒有新版，沒有正在填東西才重新載入 */
-const VER='1.2';
+const VER='1.3';
 async function fresh2(){if(window.claude?.use||!/^https?:/.test(location.protocol)||document.hidden)return;try{const r=await fetch('version.txt',{cache:'no-store'}),v=(await r.text()).trim();
  if(!r.ok||!/^\d+(\.\d+)+$/.test(v)||v===VER||document.querySelector('dialog[open]')||!$('tour').hidden||sessionStorage.getItem('jar-v')===v)return;sessionStorage.setItem('jar-v',v);location.reload()}catch{}}
 fresh2();document.addEventListener('visibilitychange',fresh2);
@@ -491,7 +563,7 @@ function step(i){ti=i;const [q,h,p,x]=T[i],e=typeof q==='function'?q():q&&docume
 const tour=()=>{$('toast').hidden=true;$('tour').hidden=false;document.documentElement.style.overflow='hidden';step(0)},endTour=()=>{$('tour').hidden=true;document.documentElement.style.overflow='';memo('-tour','1');scrollTo(0,0)};
 $('help').onclick=tour;$('tcard').onclick=e=>{if(e.target.closest('[data-t0]'))endTour();else if(e.target.closest('[data-t1]'))ti<T.length-1?step(ti+1):endTour()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tour').hidden)endTour()});addEventListener('resize',()=>{if(!$('tour').hidden)step(ti)});
-const start=d=>{render();connect();if(d?.form){form(d.form,d.id);paoTouched=d.pt}else if(!memo('-tour'))setTimeout(()=>{if(!$('dlg').open&&!$('d2').open)tour()},700)};
+const d0=location.hash,start=d=>{render();connect();initSync();if(d?.form){form(d.form,d.id);paoTouched=d.pt}else if(!memo('-tour')&&!/^#login-/.test(d0))setTimeout(()=>{if(!$('dlg').open&&!$('d2').open)tour()},700)};
 window.claude?.hot?.snapshot?.(()=>$('dlg').open?{form:read(),id:editing,pt:paoTouched}:{});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }</script>

@@ -13,13 +13,14 @@
 
 ## 資料與隱私
 
-紀錄只存在自己手機的瀏覽器裡。加到行事曆時，提醒內容會經過 `/ics` 轉成行事曆檔，不會儲存。
-換手機或清除瀏覽資料前，記得先「存成檔案」備份。
+不登入也能用，紀錄只存在自己的瀏覽器裡。用 Google 帳號登入的話，會同步到自己 Google 雲端硬碟的應用程式專用資料夾，換手機也會回來。網站沒有資料庫。詳見 `privacy.html`。
 
 ## 技術
 
 - 單一檔案的原生 HTML／CSS／JavaScript，資料存在 `localStorage`。
-- 部署在 Cloudflare Workers：`worker.js` 負責 `/ics` 和靜態檔案。
+- 部署在 Cloudflare Workers，`worker.js` 負責 `/ics`（行事曆檔）和 `/auth/*`（Google 登入與續期）。
+- Google 登入需要兩個 Secret：`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`。沒設定時不會顯示登入按鈕。**不要把它們寫進這個專案。**
+- 改版時更新 `index.html` 裡的 `VER` 和 `version.txt`，開著的網頁會自動更新。
 
 ---
 
