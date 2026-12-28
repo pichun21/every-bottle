@@ -55,6 +55,7 @@ h1{font-size:clamp(38px,11vw,58px);line-height:1.12;margin:0;font-weight:400}
 </header>
 <style>
 #help{position:absolute;z-index:2;right:16px;top:calc(16px + env(safe-area-inset-top,0px));width:44px;height:44px;padding:0;border-radius:50%;background:var(--board);color:var(--ink);font-size:20px;box-shadow:3px 5px 9px -2px #43101f66}
+#ptr{position:fixed;z-index:15;left:50%;top:env(safe-area-inset-top,0px);transform:translate(-50%,-90px);display:flex;align-items:center;gap:8px;height:58px;padding:0 20px 0 14px;border-radius:29px;background:var(--bg);color:var(--ink);box-shadow:0 10px 26px -8px #2a0a1499;font-size:15px;white-space:nowrap;visibility:hidden}#ptr.back{transition:transform .28s ease,visibility 0s .28s}#ptr svg{width:26px;height:42px;display:block}#ptr b{font-weight:400}#ptr.go span{animation:bob2 .7s ease-in-out infinite}@keyframes bob2{25%{rotate:-9deg}75%{rotate:9deg}}
 #tour{position:fixed;inset:0;z-index:20}#hole{position:fixed;border-radius:20px;box-shadow:0 0 0 200vmax #2a0a14b8;transition:all .35s;pointer-events:none}
 #tcard{position:fixed;left:16px;right:16px;max-width:440px;margin:auto;background:var(--bg);color:var(--ink);border-radius:24px;padding:20px 20px 16px;box-shadow:0 16px 40px -12px #2a0a14}
 #tcard h2{margin:0 0 6px}#tcard p{margin:0 0 10px;font-size:16px;line-height:1.6}#tcard .pg{display:flex;align-items:center;gap:8px;margin-top:14px}#tcard .dots{flex:1;display:flex;gap:6px}#tcard .dots i{width:7px;height:7px;border-radius:4px;background:var(--line)}#tcard .dots .on{width:20px;background:var(--main)}
@@ -198,6 +199,7 @@ fieldset :checked+span{background:var(--ink);color:var(--bg)}fieldset :focus-vis
 </style>
 <dialog id="d2" aria-label="詳細內容"><div class="pan"><div id="pan"></div><button class="x line" id="x2">關閉</button></div></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="6" x2="74" y1="0" y2="0"><stop offset="0" stop-color="#43101f" stop-opacity="0.16"/><stop offset="0.07" stop-color="#43101f" stop-opacity="0.02"/><stop offset="0.6" stop-color="#43101f" stop-opacity="0"/><stop offset="0.88" stop-color="#43101f" stop-opacity="0.17"/><stop offset="0.95" stop-color="#43101f" stop-opacity="0.1"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="hi" gradientUnits="userSpaceOnUse" x1="6" x2="74" y1="0" y2="0"><stop offset="0.12" stop-color="#fff" stop-opacity="0"/><stop offset="0.15" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.21" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.235" stop-color="#fff" stop-opacity="0"/><stop offset="0.27" stop-color="#fff" stop-opacity="0"/><stop offset="0.28" stop-color="#fff" stop-opacity="0.28"/><stop offset="0.3" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="cg" gradientUnits="userSpaceOnUse" x1="16" x2="64" y1="0" y2="0"><stop offset="0" stop-color="#43101f" stop-opacity="0.3"/><stop offset="0.16" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.24" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.34" stop-color="#fff" stop-opacity="0.12"/><stop offset="0.55" stop-color="#43101f" stop-opacity="0"/><stop offset="1" stop-color="#43101f" stop-opacity="0.42"/></linearGradient><linearGradient id="pp" gradientUnits="userSpaceOnUse" x1="20" x2="60" y1="0" y2="0"><stop offset="0" stop-color="#43101f" stop-opacity="0"/><stop offset="0.6" stop-color="#43101f" stop-opacity="0"/><stop offset="1" stop-color="#43101f" stop-opacity="0.13"/></linearGradient><linearGradient id="dp" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="50" y2="130"><stop offset="0" stop-color="#43101f" stop-opacity="0"/><stop offset="1" stop-color="#43101f" stop-opacity="0.2"/></linearGradient><linearGradient id="sd" gradientUnits="userSpaceOnUse" x1="10" x2="98" y1="0" y2="0"><stop offset="0" stop-color="#43101f" stop-opacity="0.34"/><stop offset="0.55" stop-color="#43101f" stop-opacity="0.2"/><stop offset="1" stop-color="#43101f" stop-opacity="0"/></linearGradient></svg>
+<div id="ptr" aria-hidden="true"><span></span><b></b></div>
 <div id="tour" role="dialog" aria-modal="true" aria-label="使用導覽" hidden><div id="hole"></div><div id="tcard" tabindex="-1" style="outline:0"></div></div>
 <div id="toast" role="status" hidden><span></span><button hidden>復原</button></div>
 
@@ -465,10 +467,19 @@ if(!window.claude?.use&&!solo&&(apple||droid)){const li=(i,t)=>`<li><svg viewBox
  T.push([null,'最後，放到主畫面',apple?'先加到主畫面，再從那個圖示打開開始記。主畫面版和 Safari 裡的紀錄是分開的，也比較不會被系統清掉。':'像 App 一樣，從主畫面點一下就能打開。',()=>`${T[0][3]()}<ol class="how">${apple?li('<path d="M12 15V3.5M8 7l4-4 4 4M8 10H5.5v11h13V10H16"/>','點 Safari 的分享按鈕，有些版本收在「⋯」裡'):li('<path d="M12 5v.01M12 12v.01M12 19v.01"/>','點 Chrome 右上角的選單')}${li(plus,apple?'往下滑，選「加入主畫面」':'選「加到主畫面」')}</ol><p style="font-size:14px;color:var(--soft)">從 LINE 或 IG 打開的話，先改用${apple?' Safari':' Chrome'} 打開。</p>`])}
 if(!window.claude?.use)navigator.storage?.persist?.().catch(()=>{});
 /* 自己的網站：回到畫面時看有沒有新版，沒有正在填東西才重新載入 */
-const VER='1.1';
+const VER='1.2';
 async function fresh2(){if(window.claude?.use||!/^https?:/.test(location.protocol)||document.hidden)return;try{const r=await fetch('version.txt',{cache:'no-store'}),v=(await r.text()).trim();
  if(!r.ok||!/^\d+(\.\d+)+$/.test(v)||v===VER||document.querySelector('dialog[open]')||!$('tour').hidden||sessionStorage.getItem('jar-v')===v)return;sessionStorage.setItem('jar-v',v);location.reload()}catch{}}
 fresh2();document.addEventListener('visibilitychange',fresh2);
+/* 下拉重新整理：iPhone 主畫面版沒有內建，其他瀏覽器本來就有，不重複加 */
+if(apple&&navigator.standalone&&!window.claude?.use){const p=$('ptr'),[ic,tx]=p.children,FULL=84;let y0=0,x0=0,on=0,d=0;
+ const busy=()=>document.querySelector('dialog[open]')||!$('tour').hidden,hide=()=>{p.classList.add('back');p.style.transform='';p.style.visibility='';on=0;d=0};
+ addEventListener('touchstart',e=>{on=e.touches.length===1&&scrollY<=0&&!busy()&&!p.classList.contains('go')?1:0;y0=e.touches[0].clientY;x0=e.touches[0].clientX;d=0},{passive:true});
+ addEventListener('touchmove',e=>{if(!on)return;const dy=e.touches[0].clientY-y0,dx=Math.abs(e.touches[0].clientX-x0);
+  if(on===1){if(Math.abs(dy)<8&&dx<8)return;if(dy<=0||dx>dy){on=0;return}on=2;p.classList.remove('back')}
+  d=Math.max(0,Math.min(FULL*1.25,dy*.55));const k=Math.min(1,d/FULL);p.style.visibility='visible';p.style.transform=`translate(-50%,${-70+k*82}px)`;ic.innerHTML=pic('化妝水',k);tx.textContent=k<1?'往下拉更新':'放開就更新'},{passive:true});
+ const end=()=>{if(on!==2)return;if(d<FULL)return hide();on=0;p.classList.add('go');tx.textContent='更新中';setTimeout(()=>location.reload(),450)};
+ addEventListener('touchend',end);addEventListener('touchcancel',()=>{if(on===2)hide()})}
 let ti=0;
 function step(i){ti=i;const [q,h,p,x]=T[i],e=typeof q==='function'?q():q&&document.querySelector(q),c=$('tcard'),o=$('hole');
  if(e){const t=e.getBoundingClientRect(),y=scrollY+t.top-Math.max(70,(innerHeight*.42-t.height)/2);scrollTo(0,Math.max(0,y))}else scrollTo(0,0);
