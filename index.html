@@ -312,7 +312,7 @@ function render(){
  const L=(tab==='done'?A.filter(x=>x.done).sort((a,b)=>b.done.localeCompare(a.done)):use.filter(TABS[tab][1]).filter(x=>(!place||x.loc===place)&&(!group||grp(x)===group))).filter(hit);
  const G=tab==='done'?[['已經離開架上的',()=>1]]:[['已過期',d=>d&&d.left<0],['30 天內要用完',d=>d&&d.left>=0&&d.left<=30],['3 個月內',d=>d&&d.left>30&&d.left<=90],['還不急',d=>d&&d.left>90],['日期待補',d=>!d]];
  $('list').innerHTML=G.map(([t,f])=>{const g=L.filter(x=>f(due(x)));return g.length?`<h2>${t}</h2><div class="grid">${g.map(row).join('')}</div>`:''}).join('')||(A.length?`<p class="none">${q?'找不到符合的瓶罐。':'這一區目前沒有東西。'}</p>`:'');
- $('stat').textContent=state;nudge();
+ $('stat').textContent=state+(window.claude?.use?'':`　版本 ${VER}`);nudge();
 }
 
 /* 表單 */
@@ -425,7 +425,7 @@ const dayTxt=d=>d===plus(today(),1)?'明天':d.slice(0,4)===today().slice(0,4)?d
 function remind(x){rx=x;picked=new Set(showing().filter(y=>x||y.rem!==due(y).d).map(y=>y.id));sheet()}
 function sheet(){mode='rem';const a=showing(),n=chosen().length;
  if(!a.length)return pane('<h2>到時候提醒我</h2><p class="none">目前沒有要提醒的瓶罐。先新增一瓶、填好日期就會出現在這裡。</p>');
- pane(`<h2>到時候提醒我</h2><div class="rmset"><label>到期前<select id="lead">${[7,14,30,60,90].map(d=>`<option value="${d}" ${d===lead?'selected':''}>${d} 天</option>`).join('')}</select></label><label>提醒時間<input type="time" id="rmt" value="${tm}"></label></div>
+ pane(`<h2>到時候提醒我</h2><div class="rmset"><label>到期前<select id="lead">${[7,14,30,60,90].map(d=>`<option value="${d}" ${d===lead?'selected':''}>${d} 天</option>`).join('')}</select></label><label>提醒時間<select id="rmt">${[...new Set([...Array.from({length:36},(_,i)=>`${p2(6+(i>>1))}:${i%2?30:'00'}`),tm])].sort().map(t=>`<option value="${t}" ${t===tm?'selected':''}>${+t.slice(0,2)<12?'早上':+t.slice(0,2)===12?'中午':+t.slice(0,2)<18?'下午':'晚上'} ${+t.slice(0,2)>12?t.slice(0,2)-12:+t.slice(0,2)||12}${t.slice(2)}</option>`).join('')}</select></label></div>
  <div class="rml">${a.map(y=>{const d=due(y).d,done=y.rem===d;return `<label><input type="checkbox" value="${esc(y.id)}" ${picked.has(y.id)?'checked':''}><span class="arch">${pic(y.cat,lvl(due(y)))}</span><span class="t">${esc(y.name)}<small>${show(d)} 到期${done?'・已加過':''}</small></span><span class="d">${dayTxt(when(d))}<small>通知</small></span></label>`}).join('')}</div>
  <button class="main wide" id="goics" ${n?'':'disabled'}>${n?`把 ${n} 個提醒加到行事曆`:'先勾選要提醒的'}</button>
  ${a.some(y=>y.rem===due(y).d)?'<p class="hint" style="margin:10px 0 0">已經加過的預設不勾，避免重複通知。</p>':''}${a.some(y=>y.rem&&y.rem!==due(y).d)?'<p class="hint" style="margin:10px 0 0">有瓶子的期限變了，加新的提醒後，記得刪掉行事曆裡舊的那則。</p>':''}
@@ -464,6 +464,11 @@ const solo=matchMedia('(display-mode:standalone)').matches||navigator.standalone
 if(!window.claude?.use&&!solo&&(apple||droid)){const li=(i,t)=>`<li><svg viewBox="0 0 24 24">${i}</svg><span>${t}</span></li>`,plus='<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>';
  T.push([null,'最後，放到主畫面',apple?'先加到主畫面，再從那個圖示打開開始記。主畫面版和 Safari 裡的紀錄是分開的，也比較不會被系統清掉。':'像 App 一樣，從主畫面點一下就能打開。',()=>`${T[0][3]()}<ol class="how">${apple?li('<path d="M12 15V3.5M8 7l4-4 4 4M8 10H5.5v11h13V10H16"/>','點 Safari 的分享按鈕，有些版本收在「⋯」裡'):li('<path d="M12 5v.01M12 12v.01M12 19v.01"/>','點 Chrome 右上角的選單')}${li(plus,apple?'往下滑，選「加入主畫面」':'選「加到主畫面」')}</ol><p style="font-size:14px;color:var(--soft)">從 LINE 或 IG 打開的話，先改用${apple?' Safari':' Chrome'} 打開。</p>`])}
 if(!window.claude?.use)navigator.storage?.persist?.().catch(()=>{});
+/* 自己的網站：回到畫面時看有沒有新版，沒有正在填東西才重新載入 */
+const VER='1.1';
+async function fresh2(){if(window.claude?.use||!/^https?:/.test(location.protocol)||document.hidden)return;try{const r=await fetch('version.txt',{cache:'no-store'}),v=(await r.text()).trim();
+ if(!r.ok||!/^\d+(\.\d+)+$/.test(v)||v===VER||document.querySelector('dialog[open]')||!$('tour').hidden||sessionStorage.getItem('jar-v')===v)return;sessionStorage.setItem('jar-v',v);location.reload()}catch{}}
+fresh2();document.addEventListener('visibilitychange',fresh2);
 let ti=0;
 function step(i){ti=i;const [q,h,p,x]=T[i],e=typeof q==='function'?q():q&&document.querySelector(q),c=$('tcard'),o=$('hole');
  if(e){const t=e.getBoundingClientRect(),y=scrollY+t.top-Math.max(70,(innerHeight*.42-t.height)/2);scrollTo(0,Math.max(0,y))}else scrollTo(0,0);

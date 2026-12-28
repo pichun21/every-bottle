@@ -27,6 +27,12 @@ export default {
       r.headers.set('cache-control', 'public, max-age=604800');
       return r;
     }
+    // 網頁本體和版本檔每次都拿最新的
+    if (res.ok && (url.pathname === '/' || /\.(html|txt)$/.test(url.pathname))) {
+      const r = new Response(res.body, res);
+      r.headers.set('cache-control', 'no-cache');
+      return r;
+    }
     return res;
   },
 };
