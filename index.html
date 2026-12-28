@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3bdb8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#48192a" media="(prefers-color-scheme:dark)">
+<title>瓶瓶有期</title>
+<meta name="description" content="記錄保養品和化妝品的有效期限，提醒你先用快到期的。瓶瓶有期 Every Bottle Counts">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="瓶瓶有期">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#f3bdb8,#48192a);--wall2:light-dark(#fbdcd5,#5e2538);--tint:light-dark(#fbe3dd,#48202e);--bg:light-dark(#fff5f1,#1f0c13);--card:light-dark(#fff,#30141f);--ink:light-dark(#43101f,#fdeae6);--soft:light-dark(#85505d,#d5a5ae);--line:light-dark(#efd5cf,#54293a);--red:light-dark(#c4122f,#ff8f9b);--btn:#c4122f;--main:light-dark(#5b1930,#f6d3cc);--on:light-dark(#fff8f5,#3d1020);--pale:light-dark(#fbdad6,#6d2136);--pink:light-dark(#ac0f29,#ffc9c9);--liq:light-dark(#e58f7b,#d98573);--board:light-dark(#fffaf6,#8a4a58);--edge:light-dark(#e9c6b4,#5b2736);--beam:light-dark(#fff,#ffb59c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--wall)}#pg{background:var(--bg);min-height:70vh}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.55 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:22px;padding:0 18px;background:none;cursor:pointer}
+.main{background:var(--main);color:var(--on)}svg{overflow:visible}.arch{background:linear-gradient(var(--tint) 88%,var(--edge) 88%);border-radius:40px 40px 12px 12px;display:flex;justify-content:center;overflow:hidden}.line{border:1.5px solid var(--line)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.in{max-width:920px;margin:auto;padding-inline:18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(105deg,var(--wall) 30%,var(--wall2))}
+header::before{content:"";position:absolute;inset:0;z-index:-2;opacity:.22;background:linear-gradient(var(--beam) 2px,#0000 2px) 0 -2px/58px 58px,linear-gradient(90deg,var(--beam) 2px,#0000 2px) -2px 0/58px 58px}
+#scene{position:absolute;z-index:-1;right:0;top:env(safe-area-inset-top,0px);height:100%;width:min(100%,900px)}
+.top1{padding-top:calc(30px + env(safe-area-inset-top,0px))}#sum span{display:inline-block}
+#en{margin:7px 0 0;font-size:15px;color:var(--soft);letter-spacing:.02em}
+h1{font-size:clamp(38px,11vw,58px);line-height:1.12;margin:0;font-weight:400}
+#sum{margin:16px 0 0;font-size:17px;max-width:13em;text-wrap:balance}
+#shelf{display:flex;overflow-x:auto;padding-top:34px;align-items:flex-end;scrollbar-width:none;overscroll-behavior-x:contain}
+#shelf::before,#shelf::after{content:"";flex:1 0 max(12px,calc((100vw - 920px)/2 + 12px));align-self:flex-end;height:80px;background:linear-gradient(var(--board) 14px,var(--edge) 14px 17px,var(--board) 17px)}
+#shelf::before{flex-grow:0}
+#shelf button{flex:none;width:112px;padding:0;border-radius:0;text-align:center}
+#shelf svg{display:block;width:100px;height:162px;margin:0 auto -7px;position:relative}
+#shelf .lb{display:block;height:80px;padding:24px 4px 0;background:linear-gradient(var(--board) 14px,var(--edge) 14px 17px,var(--board) 17px)}
+#shelf b{display:block;font-weight:400;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shelf i{display:inline-block;font-style:normal;font-size:14px;line-height:1.5;padding:0 9px;border-radius:10px;margin-top:3px;color:var(--soft)}
+#shelf i.hot{background:var(--pale);color:var(--pink)}#shelf i.now{background:var(--btn);color:#fff}
+.hot{color:var(--red)}
+.cap{font-size:13px;margin-block:0;padding-top:10px;color:var(--soft)}
+#empty .row{display:flex;justify-content:center;align-items:flex-end;padding-top:26px;background:linear-gradient(var(--board),var(--board)) bottom/100% 22px no-repeat}
+#empty svg{width:19%;max-width:110px;height:auto;margin-bottom:12px}
+#empty p{margin:0;padding:4px 0 20px;background:var(--board);text-align:center}
+</style>
+<header>
+<svg id="scene" viewBox="0 0 400 400" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+<g fill="var(--beam)" opacity=".2"><path d="M-60 0h74l210 400h-74z"/><path d="M44 0h26l210 400h-26z"/></g>
+<circle cx="345" cy="124" r="92" fill="#43101f" opacity=".13"/><circle cx="334" cy="110" r="92" fill="var(--edge)"/><path d="M243 110a91 91 0 0 1 91-91" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle cx="334" cy="110" r="85.5" fill="#43101f" opacity=".16"/><circle cx="334" cy="110" r="84" fill="var(--wall2)"/><path d="M279 173a84 84 0 0 1 72-145z" fill="var(--beam)" opacity=".34"/><path d="M301 187a84 84 0 0 1-12-6l84-146q8 4 14 10z" fill="var(--beam)" opacity=".22"/>
+</svg>
+<button id="help" aria-label="使用說明">?</button><div class="in top1"><h1>瓶瓶有期</h1><p id="en" lang="en">Every Bottle Counts</p><p id="sum">讀取中…</p></div>
+<div id="shelf" aria-label="最快到期的瓶罐"></div>
+<div id="empty" hidden><div class="row"></div><p>架上還是空的。先從最舊的那瓶開始吧。</p></div>
+</header>
+<style>
+#help{position:absolute;z-index:2;right:16px;top:calc(16px + env(safe-area-inset-top,0px));width:44px;height:44px;padding:0;border-radius:50%;background:var(--board);color:var(--ink);font-size:20px;box-shadow:3px 5px 9px -2px #43101f66}
+#tour{position:fixed;inset:0;z-index:20}#hole{position:fixed;border-radius:20px;box-shadow:0 0 0 200vmax #2a0a14b8;transition:all .35s;pointer-events:none}
+#tcard{position:fixed;left:16px;right:16px;max-width:440px;margin:auto;background:var(--bg);color:var(--ink);border-radius:24px;padding:20px 20px 16px;box-shadow:0 16px 40px -12px #2a0a14}
+#tcard h2{margin:0 0 6px}#tcard p{margin:0 0 10px;font-size:16px;line-height:1.6}#tcard .pg{display:flex;align-items:center;gap:8px;margin-top:14px}#tcard .dots{flex:1;display:flex;gap:6px}#tcard .dots i{width:7px;height:7px;border-radius:4px;background:var(--line)}#tcard .dots .on{width:20px;background:var(--main)}
+#tcard .lg{display:block;width:132px;height:132px;border-radius:30px;margin:2px auto 16px;box-shadow:5px 10px 22px -8px #43101f66}
+.how{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}.how li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;background:var(--tint);border-radius:14px;padding:9px 12px;line-height:1.4}.how svg{width:44px;height:44px;padding:9px;border-radius:12px;background:var(--card);fill:none;stroke:var(--main);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tcard .pao{display:grid;grid-template-columns:66px 1fr;gap:14px;align-items:center;background:var(--tint);border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.5}#tcard .pao svg{width:62px}
+</style>
+<style>
+#vanity{--body:light-dark(#d98e8c,#3d1423);--f1:light-dark(#fae3dc,#8a4757);--f2:light-dark(#efc8c0,#6d3040);--hi:light-dark(#fff,#c27f8c);--cave:light-dark(#5e2733,#12050a);--w1:light-dark(#e2b98f,#8d5f45);--w2:light-dark(#c28f63,#5f3a2c);--paper:light-dark(#fffaf1,#f7e6d9);--br1:#e6c283;--br2:#9c6b2c;background:linear-gradient(90deg,light-dark(#ffffff24,#ffffff0a),#fff0 40%,#43101f22),var(--body);padding:18px 0 24px;box-shadow:inset 0 13px 14px -9px #43101f80,inset 0 -7px 0 #43101f2e;position:relative}
+#drawers{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
+@media(min-width:760px){#drawers{grid-template-columns:repeat(4,1fr)}}
+#drawers button{display:block;position:relative;padding:0;height:100%;min-height:184px;border-radius:8px;text-align:center;color:#43101f}
+#drawers .cv{position:absolute;inset:0 4px 46px;border-radius:7px 7px 0 0;background:linear-gradient(100deg,#0004,#0000 40%),linear-gradient(var(--cave),color-mix(in srgb,var(--cave) 78%,var(--body)));display:flex;justify-content:center;align-items:flex-end;overflow:hidden;box-shadow:inset 8px 12px 14px -5px #12050acc,inset 0 0 0 1px #43101f40}
+#drawers .cv::before{content:"";position:absolute;inset:auto 11px 0;height:78px;background:linear-gradient(var(--w1) 3px,var(--w2) 3px,color-mix(in srgb,var(--w2) 70%,#43101f))}
+#drawers .cv::after{content:"";position:absolute;inset:auto 0 0;height:78px;background:linear-gradient(90deg,var(--w2),var(--w1) 6px,var(--w1) 10px,#0000 11px calc(100% - 11px),var(--w1) calc(100% - 10px),var(--w2));clip-path:polygon(9px 0,13px 0,5px 100%,0 100%,0 32px,100% 32px,100% 100%,calc(100% - 5px) 100%,calc(100% - 13px) 0,calc(100% - 9px) 0,100% 32px,0 32px)}
+#drawers svg{position:relative;flex:0 1 48px;width:48px;height:78px;margin:0 -3px;transform:translateY(-32px)}#drawers .lo{transform:translateY(-44px)}
+#drawers .bk,#drawers .ft{position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:flex-end}#drawers .bk svg{flex-basis:39px;width:39px;height:63px;margin:0 -4px;transform:translateY(-60px)}#drawers .bk .lo{transform:translateY(-68px)}
+#drawers .fr{position:absolute;inset:auto 0 0;height:98px;border-radius:7px;background:linear-gradient(150deg,var(--f1),var(--f2));box-shadow:7px 12px 15px -5px #43101f80,1px 2px 2px #43101f40,inset 1px 2px 0 var(--hi),inset -1px -2px 0 #43101f29;display:grid;justify-items:center;align-content:center;gap:9px}
+#drawers .fr::before{content:"";position:absolute;inset:8px;border-radius:4px;box-shadow:inset 2px 2px 3px #43101f38,inset -1px -1px 0 var(--hi),0 0 0 1px #43101f0d;opacity:.8}
+#drawers .fr::after{content:"";position:relative;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff6dc 8%,var(--br1) 34%,var(--br2) 88%);box-shadow:3px 5px 5px #43101f73,0 0 0 2px #43101f1f}
+#drawers .pl{position:relative;min-width:104px;max-width:calc(100% - 26px);padding:4px 9px 5px;border-radius:3px;background:var(--paper);box-shadow:0 0 0 2.5px var(--br1),0 0 0 3.5px var(--br2),2px 4px 5px 2px #43101f4d,inset 2px 2px 3px #43101f30}
+#drawers b{display:block;font-weight:400;font-size:16px;line-height:1.25}#drawers small{display:block;font-size:13px;color:#7d4a57;line-height:1.35;white-space:nowrap}
+#drawers em{font-style:normal;color:#b01029;margin-left:5px}#drawers em.now{background:var(--btn);color:#fff;border-radius:7px;padding:0 6px}
+#drawers .shut{min-height:98px}#drawers .shut .cv{display:none}#drawers .shut .fr{inset:0;height:auto;box-shadow:0 0 0 2px #43101f59,3px 4px 4px #43101f4d,inset 1px 2px 0 var(--hi),inset -1px -2px 0 #43101f29}
+#drawers [aria-pressed=true] .fr{transform:translateY(7px);box-shadow:9px 17px 20px -5px #43101f99,1px 2px 2px #43101f40,inset 1px 2px 0 var(--hi),inset -1px -2px 0 #43101f29}#drawers [aria-pressed=true] .pl{background:#5b1930;color:#fff3ec}#drawers [aria-pressed=true] small,#drawers [aria-pressed=true] em:not(.now){color:#ffd0cb}
+#drawers .go .fr{animation:pull .42s cubic-bezier(.2,.9,.3,1.25)}#drawers .go svg{animation:bob .5s ease-out}#drawers .go svg:nth-child(even){animation-delay:.05s}
+@keyframes pull{from{transform:translateY(-9px)}}@keyframes bob{30%{rotate:-5deg}65%{rotate:3deg}}
+#legs{height:30px;background:linear-gradient(#43101f38,#0000 75%),var(--bg)}#legs .in{display:flex;justify-content:space-between}#legs i{width:20px;height:25px;background:linear-gradient(90deg,var(--l1),var(--l2));clip-path:polygon(0 0,100% 0,72% 86%,28% 86%);--l1:light-dark(#c98b63,#8d5f45);--l2:light-dark(#8e5836,#4c2c20)}
+#tabs{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 14px)}
+</style>
+<section id="vanity" aria-label="分類抽屜"><div class="in" id="drawers"></div></section><div id="legs" aria-hidden="true"><div class="in"><i></i><i></i></div></div>
+<div id="pg"><p class="cap in">瓶裡剩越少，離到期越近；全滿代表還有一年以上。</p>
+
+<style>
+input,select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:8px 14px;font-size:16px}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 22px}
+.tools button{background:var(--tint);border-radius:18px;padding:12px 4px 10px;font-size:15px;display:grid;justify-items:center;gap:5px;line-height:1.3}
+.tools svg{width:30px;height:30px;fill:none;stroke:var(--main);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+select{appearance:none;-webkit-appearance:none;padding-left:12px;padding-right:27px;text-overflow:ellipsis;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5606f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 6px center/19px no-repeat}
+input:not([type=radio],[type=checkbox]),select{height:50px}
+input[type=date],input[type=time]{text-align:left}input::-webkit-date-and-time-value{text-align:left;margin:0}
+@supports(-webkit-touch-callout:none){input[type=date].no::before{content:"點一下選日期";color:var(--soft);opacity:.75}}
+.bar{margin:0 0 10px}#q{border-radius:24px;padding-inline:20px}
+#tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;max-width:460px}
+#tabs button{padding:0 8px;font-size:15px;white-space:nowrap;border-radius:0;color:var(--soft);border-bottom:3px solid #0000}#tabs [aria-pressed=true]{color:var(--ink);border-color:var(--main)}
+h2{font-size:23px;font-weight:400;line-height:1.25;margin:30px 0 12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr))}
+.item{display:grid;grid-template-columns:78px 1fr auto;gap:4px 14px;padding:12px;background:var(--card);border-radius:24px;box-shadow:0 1px 0 var(--line),6px 12px 24px -18px #43101f80;align-content:start}
+.item .arch{grid-row:1/3;height:128px;align-items:flex-end}.item .arch svg{width:66px;height:107px;margin-bottom:9px}
+.item .nm{padding:4px 0 0;text-align:left;border-radius:6px;line-height:1.35;font-size:18px;align-self:start}
+.item small{display:block;font-size:14px;color:var(--soft);line-height:1.45}
+.qty{display:inline-block;font-size:13px;background:var(--tint);border-radius:9px;padding:0 8px;margin-left:6px;white-space:nowrap}
+.left{text-align:right;line-height:1.15;font-size:13px;padding:6px 4px 0 0;color:var(--soft)}.left.hot{color:var(--red)}.left b{font-size:15px;font-weight:400;display:block;white-space:nowrap}.left b span{font-size:34px;margin-right:2px;line-height:1}
+.left .td{font-size:26px;margin:0;line-height:1.3}.rm{width:44px;padding:0;margin:4px -8px 0 0;display:inline-grid;place-items:center}.rm svg{width:21px;fill:none;stroke:var(--soft);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.left:not(.hot) b{color:var(--ink)}
+.act{grid-column:2/4;display:flex;flex-wrap:wrap;align-self:end}.act button{font-size:15px;padding:0 8px;color:var(--soft)}
+.act button:first-child{background:var(--tint);color:var(--ink);padding:0 16px;margin-right:2px}
+.none{color:var(--soft);padding:26px 0;text-align:center}
+details{margin:40px 0 0;border-top:1px solid var(--line);padding:6px 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+details div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#places{margin-top:14px}#places:empty{display:none}
+.vd{display:inline-block;border-radius:9px;padding:0 9px;font-size:13px;background:var(--tint);color:var(--ink)}.vd.no{background:var(--btn);color:#fff}
+.hero{display:grid;grid-template-columns:124px 1fr;gap:18px;align-items:center}.hero .arch{height:196px;align-items:flex-end;border-radius:62px 62px 14px 14px}.hero .arch svg{width:106px;height:172px;margin-bottom:14px}
+.hero h2{margin:0 0 4px;font-size:26px;overflow-wrap:anywhere}.hero p{margin:0;color:var(--soft);font-size:15px}.hero strong{display:block;font-weight:400;font-size:32px;line-height:1.2;margin-top:12px}
+.road{margin:20px 0 4px;font-size:14px;color:var(--soft)}.road div{height:14px;border-radius:7px;background:var(--tint);overflow:hidden;margin-bottom:5px}.road i{display:block;height:100%;border-radius:7px;background:var(--liq)}.road i.r{background:var(--btn)}.road p{display:flex;justify-content:space-between;margin:0}
+.do{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.do button{border:1.5px solid var(--line);flex:1 0 auto}.do button:first-child{background:var(--main);border-color:var(--main);color:var(--on)}
+.vote{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.vote button{border:1.5px solid var(--line);border-radius:16px;min-height:54px;padding:0 6px}.vote [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bye{text-align:center}.bye .arch{width:150px;height:210px;margin:4px auto 16px;border-radius:75px 75px 14px 14px;align-items:flex-end}.bye .arch svg{width:114px;height:185px;margin-bottom:15px;animation:set .6s cubic-bezier(.2,.9,.3,1.2)}@keyframes set{from{transform:translateY(-70px) rotate(-7deg);opacity:0}}.bye p{margin:0 0 4px;color:var(--soft)}
+#nudge{background:var(--tint);border-radius:22px;padding:16px 18px;margin-top:34px}#nudge p{margin:0 0 10px;font-size:18px}#nudge small{display:block;font-size:14px;color:var(--soft)}#nudge div{display:flex;gap:6px}
+#stat{font-size:14px;color:var(--soft);padding-bottom:120px;margin:8px 0}
+#add{display:block;width:100%;min-height:54px;border-radius:27px;font-size:18px;margin:18px 0 0}
+#fab{position:fixed;z-index:4;right:max(16px,calc((100vw - 884px)/2));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 10px 24px -8px #43101fb0}
+#fab svg{width:26px;stroke:var(--on);stroke-width:2.6;stroke-linecap:round}
+</style>
+<main class="in">
+<button class="main" id="add">新增一瓶</button>
+<div class="tools"><button id="chk"><svg viewBox="0 0 30 30"><path d="M9 10h12l2 16H7zM11 10V8a4 4 0 0 1 8 0v2"/><path d="m11 18 3 3 5-6"/></svg>買前查一下</button><button id="yr"><svg viewBox="0 0 30 30"><path d="M4 26h22M7 26V13h5v13M12 26V5h6v21M18 26v-9h5v9"/></svg>年度回顧</button><button id="remall"><svg viewBox="0 0 30 30"><path d="M6 22h18l-3-4v-5a6 6 0 0 0-12 0v5zM13 26h4M15 4v3"/></svg>全部提醒</button></div>
+<div class="bar"><input id="q" type="search" placeholder="找品名、品牌或備註" aria-label="搜尋"></div><button class="main" id="fab" aria-label="新增一瓶" hidden><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+<div id="tabs"></div>
+<div class="cats" id="places"></div>
+<div id="list"></div>
+<div id="nudge" hidden></div>
+<details id="bkbox"><summary>備份與還原</summary>
+<p class="hint" style="margin:0 0 4px">備份會把所有紀錄存成一個檔案。換手機時，在新手機打開這個網頁，選那個檔案就會回來。</p>
+<div><button class="line" id="bkout">存成檔案</button><button class="line" id="bkin">從檔案還原</button><input type="file" id="bkf" accept=".json,application/json" hidden></div></details>
+<p id="stat"></p>
+</main></div>
+
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:calc(97dvh - env(safe-area-inset-top,0px));margin:auto auto 0;border-radius:22px 22px 0 0}
+@media(min-width:620px){dialog{margin:auto;border-radius:22px}}
+dialog::backdrop{background:#2a0a14a6}
+form{padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+form h2{margin:0}form>*{grid-column:1/3}.half{grid-column:auto}
+label{font-size:15px}label input,label select,label textarea{margin-top:4px;display:block}
+input[type=date]{-webkit-appearance:none;appearance:none}
+.hint{font-size:14px;color:var(--soft);margin:-6px 0 0}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:6px}
+fieldset label{flex:1}fieldset input{position:absolute;opacity:0;width:1px;min-height:0;height:1px;padding:0}
+fieldset span{display:grid;place-items:center;min-height:44px;border:1.5px solid var(--line);border-radius:12px;text-align:center;font-size:15px}
+fieldset :checked+span{background:var(--ink);color:var(--bg)}fieldset :focus-visible+span{outline:3px solid var(--red)}
+.top{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center}#pv{height:140px;align-items:flex-end}#pv svg{width:76px;height:124px;margin-bottom:10px}#calc{margin:8px 0 0;line-height:1.5}form h2{font-size:26px}
+.end{display:flex;flex-wrap:wrap;gap:8px}.end .main{flex:1}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 8px 6px 18px;display:flex;align-items:center;justify-content:space-between;min-height:54px;z-index:5}
+#toast button{text-decoration:underline}
+</style>
+<dialog id="dlg" aria-labelledby="ft"><form id="f" novalidate>
+<div class="top"><div class="arch" id="pv"></div><div><h2 id="ft">新增一瓶</h2><p id="calc" aria-live="polite"></p></div></div>
+<label>品名<input id="name" autocomplete="off" placeholder="例如：保濕化妝水"></label>
+<label class="half">品牌（可不填）<input id="brand" autocomplete="off"></label>
+<label class="half">種類<select id="cat"></select></label>
+<fieldset aria-label="包裝上的日期"><label><input type="radio" name="mode" id="m1" checked><span>包裝有寫有效日期</span></label><label><input type="radio" name="mode" id="m2"><span>只有製造日期</span></label></fieldset>
+<label id="wexp">有效日期<input id="exp" type="date"></label>
+<label class="half" id="wmfg">製造日期<input id="mfg" type="date"></label>
+<label class="half" id="wlife">保存期限<select id="life"></select></label>
+<p class="hint">只印年月的話，有效日期選那個月的最後一天。</p>
+<label class="half">開封日（未開封留空）<input id="opened" type="date"></label>
+<label class="half">開封後可用<select id="pao"></select></label>
+<p class="hint">會依種類先帶入常見的月數，請以包裝上「開蓋罐子」圖示裡的數字為準，例如 12M。</p>
+<label id="wqty">數量<select id="qty"></select></label>
+<label>放在哪裡（可不填）<input id="loc" autocomplete="off" placeholder="例如：浴室"></label>
+<div class="cats" id="locs"></div>
+<label>備註（可不填）<textarea id="note" rows="2" placeholder="批號、色號、在哪買的"></textarea></label>
+<div class="end"><button class="main" id="save">存起來</button><button type="button" class="line" id="more">存好再加一瓶</button><button type="button" class="line" id="del">刪除</button><button type="button" id="close">取消</button></div>
+</form></dialog>
+<style>
+.pan{padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}.pan h2{margin:0 0 10px}.pan .gone{margin-bottom:26px}.pan h2+.b{margin-top:0}
+.pan .x{display:block;margin:16px 0 0 auto}
+.cats{display:flex;flex-wrap:wrap;gap:8px}.cats button{border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px}.cats [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.say{background:var(--tint);border-radius:12px;padding:12px 14px;margin:16px 0 4px}.say b{display:block;font-weight:400;font-size:21px;line-height:1.35}
+.rows{list-style:none;margin:0;padding:0}.rows li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.rows span{flex:none;color:var(--soft);font-size:15px}
+.yy{display:flex;align-items:center;justify-content:space-between}.yy h2{margin:0}.yy button:disabled{opacity:.25}
+.big{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 18px;background:var(--tint);border-radius:22px;padding:16px 6px;text-align:center}.gone{display:flex;flex-wrap:wrap;padding:0 8px;background:repeating-linear-gradient(var(--tint) 0 78px,var(--edge) 78px 84px)}.gone svg{width:46px;height:75px;margin:3px 0 6px}.big b{display:block;font-weight:400;font-size:46px;line-height:1.1}
+.b{margin:0 0 10px;font-size:15px}.b p{display:flex;justify-content:space-between;margin:0}.b div{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:3px}.b i{background:var(--liq)}.b u{background:var(--red)}
+.rmset{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.rml{display:grid;gap:8px}.rml label{display:grid;grid-template-columns:28px 42px 1fr auto;gap:12px;align-items:center;background:var(--card);border-radius:18px;padding:8px 14px 8px 12px;font-size:17px;cursor:pointer}
+.rml input{appearance:none;-webkit-appearance:none;width:26px;height:26px;min-height:0;margin:0;padding:0;border-radius:50%;border:2px solid var(--line);background:none}.rml input:checked{border-color:var(--main);background:var(--main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cf7c84' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
+.rml .arch{height:62px;border-radius:21px 21px 7px 7px;align-items:flex-end}.rml .arch svg{width:31px;height:50px;margin-bottom:5px}
+.rml small{display:block;color:var(--soft);font-size:13px;line-height:1.4}.rml .t{overflow-wrap:anywhere;line-height:1.35}.rml .d{text-align:right;line-height:1.3}
+.wide{width:100%;min-height:54px;border-radius:27px;font-size:18px;margin-top:16px}.wide:disabled{opacity:.45}#oth{margin-top:14px;font-size:15px}
+.gl{flex:none;align-self:center;padding:9px 18px;border-radius:22px;text-decoration:none;color:inherit}.ways{display:grid;gap:8px;margin-top:14px}.ways a{display:grid;place-items:center;min-height:44px;border-radius:22px;text-decoration:none;color:inherit}
+</style>
+<dialog id="d2" aria-label="詳細內容"><div class="pan"><div id="pan"></div><button class="x line" id="x2">關閉</button></div></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="6" x2="74" y1="0" y2="0"><stop offset="0" stop-color="#43101f" stop-opacity="0.16"/><stop offset="0.07" stop-color="#43101f" stop-opacity="0.02"/><stop offset="0.6" stop-color="#43101f" stop-opacity="0"/><stop offset="0.88" stop-color="#43101f" stop-opacity="0.17"/><stop offset="0.95" stop-color="#43101f" stop-opacity="0.1"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient><linearGradient id="hi" gradientUnits="userSpaceOnUse" x1="6" x2="74" y1="0" y2="0"><stop offset="0.12" stop-color="#fff" stop-opacity="0"/><stop offset="0.15" stop-color="#fff" stop-opacity="0.75"/><stop offset="0.21" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.235" stop-color="#fff" stop-opacity="0"/><stop offset="0.27" stop-color="#fff" stop-opacity="0"/><stop offset="0.28" stop-color="#fff" stop-opacity="0.28"/><stop offset="0.3" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="cg" gradientUnits="userSpaceOnUse" x1="16" x2="64" y1="0" y2="0"><stop offset="0" stop-color="#43101f" stop-opacity="0.3"/><stop offset="0.16" stop-color="#fff" stop-opacity="0.05"/><stop offset="0.24" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.34" stop-color="#fff" stop-opacity="0.12"/><stop offset="0.55" stop-color="#43101f" stop-opacity="0"/><stop offset="1" stop-color="#43101f" stop-opacity="0.42"/></linearGradient><linearGradient id="pp" gradientUnits="userSpaceOnUse" x1="20" x2="60" y1="0" y2="0"><stop offset="0" stop-color="#43101f" stop-opacity="0"/><stop offset="0.6" stop-color="#43101f" stop-opacity="0"/><stop offset="1" stop-color="#43101f" stop-opacity="0.13"/></linearGradient><linearGradient id="dp" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="50" y2="130"><stop offset="0" stop-color="#43101f" stop-opacity="0"/><stop offset="1" stop-color="#43101f" stop-opacity="0.2"/></linearGradient><linearGradient id="sd" gradientUnits="userSpaceOnUse" x1="10" x2="98" y1="0" y2="0"><stop offset="0" stop-color="#43101f" stop-opacity="0.34"/><stop offset="0.55" stop-color="#43101f" stop-opacity="0.2"/><stop offset="1" stop-color="#43101f" stop-opacity="0"/></linearGradient></svg>
+<div id="tour" role="dialog" aria-modal="true" aria-label="使用導覽" hidden><div id="hole"></div><div id="tcard" tabindex="-1" style="outline:0"></div></div>
+<div id="toast" role="status" hidden><span></span><button hidden>復原</button></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const CATS={'化妝水':['toner',12],'精華液':['dropper',12],'乳液／乳霜':['jar',12],'眼霜':['jar',12],'面膜':['tube',12],'洗面乳／卸妝':['tube',12],'防曬':['tube',12],'粉底／遮瑕':['toner',12],'粉餅／眼影／腮紅':['compact',24],'睫毛膏／眼線':['mascara',3],'唇膏／唇彩':['lipstick',18],'香水':['perfume',36],'身體／頭髮':['toner',12],'其他':['jar',12]};
+// 形狀：[瓶身路徑, 瓶蓋路徑, 內容物上緣, 下緣]
+const R=(x,y,w,h,r)=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${2*r-w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r-h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+const SH={
+dropper:['M18 128q-6 0-6-6V68q0-12 14-16v-8h28v8q14 4 14 16v54q0 6-6 6z',R(27,26,26,19,3)+R(33,3,14,25,7),56,128],
+toner:[R(15,38,50,90,9),R(25,12,30,27,3),44,128],
+jar:[R(7,82,66,46,11),R(4,62,72,21,5),84,128],
+tube:['M12 18h56l-8 92H20z',R(20,109,40,19,3),22,109],
+compact:['M9 97a31 31 0 1 0 62 0a31 31 0 1 0-62 0z','M9 45a31 31 0 1 1 62 0q0 12-8 20H17q-8-8-8-20z',66,128],
+mascara:[R(27,64,26,64,6),R(27,6,26,59,6),66,128],
+lipstick:['M29 70V34q2-8 22-18v54z',R(21,68,38,60,4),16,70],
+perfume:[R(9,58,62,70,9),R(32,46,16,13,1)+R(25,20,30,27,4),62,128]};
+const COL={'化妝水':['#ee9680','#8c2f45'],'精華液':['#c06a24','#43101f'],'乳液／乳霜':['#f6c9a2','#c08a3e'],'眼霜':['#d69cc4','#74406f'],'面膜':['#8fb8a4','#3f6b59'],'洗面乳／卸妝':['#8fc1d6','#35627a'],'防曬':['#f5bd3d','#d06a24'],'粉底／遮瑕':['#d9a578','#43202a'],'粉餅／眼影／腮紅':['#e88791','#6d2338'],'睫毛膏／眼線':['#7a3b4c','#c08a3e'],'唇膏／唇彩':['#c4122f','#c08a3e'],'香水':['#e58fa6','#c08a3e'],'身體／頭髮':['#a894cf','#594682'],'其他':['#eeab8b','#8c2f45']};
+let uid=0;
+/* [玻璃內縮比例, 標籤紙 x y 寬 高]；光一律從左上來 */
+const GL={toner:[.86,23,74,34,32],dropper:[.86,22,84,36,29],jar:[.88,24,96,32,20],perfume:[.84,24,80,32,28],tube:[1,26,46,28,36]};
+/* 打開的粉盒：粉用掉多少，就露出多少鐵盤 */
+const compact=(lq,cp,lv,n)=>{const q=Math.sqrt(lv),side='M5 107v8a35 11.5 0 0 0 70 0v-8z';
+return `<svg viewBox="0 0 80 130" aria-hidden="true"><clipPath id="${n}"><circle cx="40" cy="59" r="28"/></clipPath><clipPath id="${n}k"><path d="${side}"/></clipPath>
+<g fill="#43101f" opacity=".1" transform="translate(12 4)"><circle cx="40" cy="59" r="34"/><path d="${side}"/></g><ellipse cx="54" cy="126" rx="44" ry="3.600" fill="url(#sd)"/>
+<circle cx="40" cy="59" r="34" fill="${cp}"/><path d="M9.500 49a32 32 0 0 1 30-22.500" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".45"/><circle cx="40" cy="59" r="29.500" fill="#c08a3e"/><circle cx="40" cy="59" r="28" fill="#f3dfda"/>
+<g clip-path="url(#${n})"><path d="M0 24h80v70H0z" fill="#fff" opacity=".35"/><path d="M8 78 48 26h14L20 92z" fill="#fff" opacity=".75"/><path d="M30 92 72 38v9L38 92z" fill="#fff" opacity=".5"/><path d="M12 59a28 28 0 0 1 28-28v3a25 25 0 0 0-25 25z" fill="#43101f" opacity=".12"/></g>
+<rect x="30" y="90" width="20" height="9" rx="2" fill="#a87430"/><rect x="30" y="90" width="20" height="3" rx="1.500" fill="#e6c283"/>
+<path d="${side}" fill="${cp}"/><g clip-path="url(#${n}k)"><path d="M0 0h80v130H0z" fill="url(#cg)"/></g><ellipse cx="40" cy="107" rx="35" ry="11.500" fill="${cp}"/><ellipse cx="40" cy="106.700" rx="34" ry="10.800" fill="none" stroke="#fff" stroke-width=".9" opacity=".35"/>
+<ellipse cx="40" cy="107" rx="28.500" ry="8.300" fill="#a87430"/><ellipse cx="40" cy="107.600" rx="27.300" ry="7.500" fill="#ddcdbd"/>${lv>0?`<ellipse cx="40" cy="107.600" rx="${27.3*q}" ry="${7.5*q}" fill="${lq}"/><ellipse cx="${40-7*q}" cy="${107.6-1.8*q}" rx="${13*q}" ry="${2.6*q}" fill="#fff" opacity=".28"/>`:''}</svg>`.replace(/(\.\d)00/g,'$1')};
+const pic=(cat,lv)=>{const k=CATS[cat]?cat:'其他',sh=CATS[k][0];if(sh==='compact')return compact(...COL[k],lv,'c'+uid++);const [b,c,t,e]=SH[sh],[lq,cp]=COL[k],n='c'+uid++,[g,...L]=GL[sh]||[1],my=(t+e)/2-(g<1?1.5:0),gy=g<1?1-9/(e-t+6):1,
+ T=`translate(${40*(1-g)} ${my*(1-gy)}) scale(${g} ${gy})`,y0=my+(e-my)*gy,y1=my+(t-my)*gy,y=y0-(y0-y1)*lv;
+return `<svg viewBox="0 0 80 130" aria-hidden="true"><clipPath id="${n}"><path d="${b}"/></clipPath><clipPath id="${n}i"><path d="${b}" transform="${T}"/></clipPath><clipPath id="${n}k"><path d="${c}"/></clipPath>
+<g fill="#43101f" opacity=".1" transform="translate(13 3)"><path d="${b}"/><path d="${c}"/></g><ellipse cx="54" cy="127.5" rx="44" ry="3.4" fill="url(#sd)"/>
+<path d="${b}" fill="#fff9f5"/><g clip-path="url(#${n})"><path d="M0 0h80v130H0z" fill="${lq}" opacity="${g<1?.3:.38}"/>${g<1?`<path d="M0 ${e-7}h80v9H0z" fill="#fff" opacity=".45"/><path d="M44 ${e-3.5}h28" stroke="${lq}" stroke-width="2" stroke-linecap="round" opacity=".4"/>`:''}</g>
+<g clip-path="url(#${n}i)">${g<1?`<path d="M0 0h80v130H0z" fill="#fffaf7" opacity=".62"/>`:''}${lv>0?`<path d="M0 ${y}h80v130H0z" fill="${lq}"/><path d="M0 ${y}h80v130H0z" fill="url(#dp)"/><ellipse cx="40" cy="${y}" rx="38" ry="1.8" fill="#fff" opacity=".5"/>`:''}</g>
+<g clip-path="url(#${n})"><path d="M0 0h80v130H0z" fill="url(#gl)"/></g>
+${L.length?`<rect x="${L[0]}" y="${L[1]}" width="${L[2]}" height="${L[3]}" rx="1.5" fill="#fffaf3"/><path d="M${L[0]+7} ${L[1]+L[3]*.36}h${L[2]-14}" stroke="${cp}" stroke-width="2"/><path d="M${L[0]+11} ${L[1]+L[3]*.62}h${L[2]-22}" stroke="${cp}" stroke-width="1.1" opacity=".55"/><rect x="${L[0]}" y="${L[1]}" width="${L[2]}" height="${L[3]}" rx="1.5" fill="url(#pp)"/>`:''}
+<g clip-path="url(#${n})"><path d="M0 0h80v130H0z" fill="url(#hi)"/></g>
+<path d="${c}" fill="${cp}"/><g clip-path="url(#${n}k)"><path d="M0 0h80v130H0z" fill="url(#cg)"/><path d="${c}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".28" transform="translate(.8 1)"/></g></svg>`};
+
+const p2=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,today=()=>iso(new Date());
+const num=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const addM=(s,n)=>{const [y,m,d]=s.split('-').map(Number),t=y*12+m-1+Number(n),Y=Math.floor(t/12),M=t%12;return `${Y}-${p2(M+1)}-${p2(Math.min(d,new Date(Y,M+1,0).getDate()))}`};
+const show=s=>s.replaceAll('-','/');
+const due=x=>{const e=x.exp||(x.mfg&&x.life?addM(x.mfg,x.life):''),o=x.opened&&x.pao?addM(x.opened,x.pao):'';
+ if(!e&&!o)return null;const byOpen=o&&(!e||o<e),d=byOpen?o:e;return{d,byOpen,left:num(d)-num(today())}};
+const leftTxt=n=>n<0?['已過期',`${-n} 天`]:n===0?['到期日','今天']:n<=90?['還有',`${n} 天`]:n<730?['約剩',`${Math.floor(n/30.44)} 個月`]:['約剩',`${Math.floor(n/365.25)} 年`];
+
+/* 儲存：連得上就存帳號，連不上先存本機，之後自動補傳 */
+const KEY='jar-expiry-v1';let local={},remote={},col=null,state='連線中…';
+try{local=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(local));return true}catch{return false}};
+const all=()=>Object.values({...remote,...local});
+const chain={};
+const queue=(id,fn)=>chain[id]=(chain[id]||Promise.resolve()).then(fn);
+async function put(x){
+ local[x.id]=x;const ok=keep();render();
+ if(!col){if(!ok)toast('這個瀏覽器不能儲存，關掉頁面後紀錄會不見');return}
+ await queue(x.id,async()=>{try{await col.doc(x.id).set(x);if(local[x.id]===x){remote[x.id]=x;delete local[x.id];keep()}}catch{toast('暫時連不上，先存在這台裝置')}render()});
+}
+async function drop(id){
+ const x=local[id]||remote[id];delete local[id];delete remote[id];keep();render();
+ if(col)await queue(id,async()=>{try{await col.doc(id).delete()}catch{remote[id]=x;render();toast('沒有刪除成功，請再試一次')}});
+}
+async function connect(){
+ try{
+  if(!window.claude?.use)throw 0;
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)throw 0;
+  const me=await user.id();if(!me)throw 0;
+  const c=db.collection('data/users/'+me);let first=true;
+  c.onSnapshot(s=>{remote=Object.fromEntries(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));
+   if(first&&!s.metadata?.fromCache){first=false;col=c;state='紀錄存在你的帳號裡，手機和電腦打開都是同一份，只有你看得到。';Object.values(local).forEach(put)}
+   render()},()=>{col=null;state='目前連不上帳號，新紀錄先存在這個瀏覽器裡。';render()});
+ }catch{state='紀錄只存在這個瀏覽器裡，換裝置或清除瀏覽資料前請先備份。';render()}
+}
+
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),Q=x=>+x.qty||1,sum=a=>a.reduce((n,x)=>n+Q(x),0);
+/* 從一筆囤貨裡拿出 n 瓶改狀態，回傳復原用的函式 */
+const take=(x,n,p)=>{if(n>=Q(x)){put({...x,...p});return()=>put(x)}const y={...x,...p,id:newId(),qty:n,rem:''};put({...x,qty:Q(x)-n});put(y);return()=>{drop(y.id);put(x)}};
+const locs=all0=>[...new Set([...all().filter(x=>!x.done).map(x=>x.loc).filter(Boolean),...(all0?['梳妝台','浴室','冰箱','抽屜','隨身包']:[])])].slice(0,8);
+const VD={yes:'會回購',ok:'普通',no:'不買了'};
+const GRP={'臉部保養':['化妝水','精華液','乳液／乳霜','眼霜','面膜'],'清潔防曬':['洗面乳／卸妝','防曬'],'彩妝':['粉底／遮瑕','粉餅／眼影／腮紅','睫毛膏／眼線','唇膏／唇彩'],'身體香氛':['身體／頭髮','香水','其他']};
+/* 照瓶數擺：4 瓶內一排，5 瓶以上分前後兩排，最多畫 9 瓶；最快到期的在前排 */
+const jars=a=>{const l=a.flatMap(x=>Array(Math.min(Q(x),9)).fill(x)).slice(0,9),n=l.length,f=n<=4?n:Math.min(4,n>>1),one=x=>pic(x.cat,lvl(due(x))).replace('<svg',CATS[x.cat]&&CATS[x.cat][0]!=='jar'?'<svg':'<svg class="lo"');
+ return (n>f?`<span class="bk">${l.slice(f).map(one).join('')}</span>`:'')+`<span class="ft">${l.slice(0,f).map(one).join('')}</span>`};
+const grp=x=>Object.keys(GRP).find(g=>GRP[g].includes(x.cat))||'身體香氛';
+let tab='all',place='',group='',fresh='',tt;
+const TABS={all:['使用中',x=>!x.done],soon:['快到期',x=>{const d=due(x);return !x.done&&d&&d.left<=90}],sealed:['未開封',x=>!x.done&&!x.opened],done:['紀錄',x=>x.done]};
+function toast(t,undo){const e=$('toast'),b=e.lastElementChild;(document.querySelector('dialog[open]')||document.body).append(e);e.firstElementChild.textContent=t;b.hidden=!undo;b.onclick=()=>{e.hidden=true;undo()};e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,8000)}
+const lvl=u=>u?Math.max(.03,Math.min(1,u.left/365)):1;
+const row=x=>{const u=due(x),hot=u&&u.left<=30,l=u?leftTxt(u.left):['還沒填','日期'];
+ const B=(a,t)=>`<button data-a="${a}" data-id="${esc(x.id)}">${t}</button>`,info=[x.brand,x.cat,x.done?'':x.loc].filter(Boolean).map(esc).join('・');
+ return `<div class="item"><div class="arch">${pic(x.cat,x.done&&x.how!=="tossed"?0:lvl(u))}</div>
+ <button class="nm" data-a="view" data-id="${esc(x.id)}">${esc(x.name)}${Q(x)>1?`<span class="qty">${Q(x)} 瓶</span>`:''}<small>${info}</small><small>${x.done?`${show(x.done)} ${x.how==='tossed'?'沒用完就丟':'用完'}`:u?`${show(u.d)} 前用完`:'補上日期才能計算'}${x.opened&&!x.done?`<br>${show(x.opened)} 開封${u?.byOpen?'起算':''}`:''}</small>${x.done&&VD[x.again]?`<span class="vd ${x.again==='no'?'no':''}">${VD[x.again]}</span>`:x.note?`<small>${esc(x.note)}</small>`:''}</button>
+ <div class="left ${hot&&!x.done?'hot':''}">${x.done?'':`${l[0]}<b>${l[1].replace(/^(\d+) /,'<span>$1</span>').replace(/^今天$/,'<span class="td">今天</span>')}</b>`}<button class="rm" data-a="del" data-id="${esc(x.id)}" aria-label="刪除「${esc(x.name)}」"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>
+ <div class="act">${x.done?`${B('again','再買一瓶')}${B('flip',x.how==='tossed'?'其實有用完':'其實沒用完')}${B('back','放回架上')}`:`${x.opened?B('done','用完了'):u&&u.left<0?'':B('open',Q(x)>1?'拆一瓶':'今天開封')}${u&&u.left>0?B('rem',!x.rem?'提醒我':x.rem===u.d?'已加提醒':'更新提醒'):''}${B('toss','沒用完就丟')}`}</div></div>`};
+function render(){
+ const A=all(),use=A.filter(x=>!x.done).sort((a,b)=>(due(a)?.d||'9').localeCompare(due(b)?.d||'9'));
+ const n=f=>sum(use.filter(x=>{const d=due(x);return d&&f(d.left)})),ex=n(l=>l<0),so=n(l=>l>=0&&l<=30);
+ const say=!use.length?(state==='連線中…'?'讀取中…':'記下日期，就知道哪瓶該先用完。'):ex||so?[ex&&`${ex} 瓶已過期`,so&&`${so} 瓶 30 天內要用完`].filter(Boolean).join('，')+`，架上共 ${sum(use)} 瓶。`:`架上 ${sum(use)} 瓶，近 30 天都不用趕。`;
+ $('sum').innerHTML=say.split(/(?<=，)/).map(t=>`<span>${t}</span>`).join('');
+ $('empty').hidden=!!use.length;$('shelf').hidden=!use.length;
+ $('empty').firstElementChild.innerHTML=[['化妝水',.8],['精華液',.55],['乳液／乳霜',.7],['唇膏／唇彩',1],['香水',.4]].map(([c,l])=>pic(c,l)).join('');
+ $('shelf').innerHTML=use.filter(due).slice(0,12).map(x=>{const l=due(x).left;return `<button data-a="view" data-id="${esc(x.id)}">${pic(x.cat,lvl(due(x)))}<span class="lb"><b>${esc(x.name)}</b><i class="${l<=30?'hot':''} ${l<=0?'now':''}">${l<0?'已過期':leftTxt(l)[1]}</i></span></button>`}).join('');
+ $('tabs').innerHTML=Object.entries(TABS).map(([k,[t,f]])=>`<button data-t="${k}" aria-pressed="${k===tab}">${t} ${sum(A.filter(f))}</button>`).join('');
+ const ps=locs();if(!ps.includes(place))place='';
+ $('drawers').innerHTML=Object.keys(GRP).map(g=>{const a=use.filter(x=>grp(x)===g),d=a.map(x=>[x,due(x)]).filter(p=>p[1]),e=sum(d.filter(p=>p[1].left<0).map(p=>p[0])),w=sum(d.filter(p=>p[1].left>=0&&p[1].left<=30).map(p=>p[0]));
+  return `<button class="${a.length?'':'shut'} ${g===fresh?'go':''}" data-g="${g}" aria-pressed="${g===group}"><span class="cv">${jars(a)}</span><span class="fr"><span class="pl"><b>${g}</b><small>${a.length?sum(a)+' 瓶':'空的'}${e||w?`<em class="${e?'now':''}">${e?`${e} 瓶過期`:`${w} 瓶快到期`}</em>`:''}</small></span></span></button>`}).join('');
+ $('places').innerHTML=tab==='done'?'':(group?`<button data-gx aria-pressed="true" aria-label="取消只看${group}">${group} ✕</button>`:'')+(!ps.length?'':['',...ps].map(l=>`<button data-p="${esc(l)}" aria-pressed="${l===place}">${l?esc(l):'全部位置'}</button>`).join(''));
+ const q=$('q').value.trim().toLowerCase(),hit=x=>!q||[x.name,x.brand,x.cat,x.note,x.loc].join(' ').toLowerCase().includes(q);
+ const L=(tab==='done'?A.filter(x=>x.done).sort((a,b)=>b.done.localeCompare(a.done)):use.filter(TABS[tab][1]).filter(x=>(!place||x.loc===place)&&(!group||grp(x)===group))).filter(hit);
+ const G=tab==='done'?[['已經離開架上的',()=>1]]:[['已過期',d=>d&&d.left<0],['30 天內要用完',d=>d&&d.left>=0&&d.left<=30],['3 個月內',d=>d&&d.left>30&&d.left<=90],['還不急',d=>d&&d.left>90],['日期待補',d=>!d]];
+ $('list').innerHTML=G.map(([t,f])=>{const g=L.filter(x=>f(due(x)));return g.length?`<h2>${t}</h2><div class="grid">${g.map(row).join('')}</div>`:''}).join('')||(A.length?`<p class="none">${q?'找不到符合的瓶罐。':'這一區目前沒有東西。'}</p>`:'');
+ $('stat').textContent=state;nudge();
+}
+
+/* 表單 */
+const F=['name','brand','cat','exp','mfg','life','opened','pao','qty','loc','note'];let editing=null,paoTouched=false;
+const opts=(a,none)=>`<option value="">${none}</option>`+a.map(n=>`<option value="${n}">${n%12?n+' 個月':n+' 個月（'+n/12+' 年）'}</option>`).join('');
+$('cat').innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
+$('pao').innerHTML=opts([3,6,9,12,18,24,30,36,48],'不確定');$('qty').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} 瓶</option>`).join('');$('life').innerHTML=opts([12,18,24,30,36,48,60],'請選擇');
+const setV=(k,v)=>{const e=$(k);v=String(v??'');if(e.tagName==='SELECT'&&v&&![...e.options].some(o=>o.value===v))e.add(new Option(k==='cat'?v:v+(k==='qty'?' 瓶':' 個月'),v));e.value=v};
+const read=()=>{const o={};F.forEach(k=>o[k]=$(k).value.trim());o.pao=+o.pao||0;o.life=+o.life||0;o.qty=+o.qty||1;if($('m2').checked)o.exp='';else{o.mfg='';o.life=0}return o};
+function sync(){const m=$('m2').checked;$('wexp').hidden=m;$('wmfg').hidden=$('wlife').hidden=!m;const stk=$('opened').value;$('wqty').firstChild.data=stk?'數量（含開封的這瓶）':'數量（同款、同效期一起算）';
+ const x=read(),u=due(x);['exp','mfg','opened'].forEach(k=>$(k).classList.toggle('no',!$(k).value));$('pv').innerHTML=pic(x.cat,lvl(u));$('calc').textContent=!u?'填了日期，這裡會算出最晚該用完的日子。':`最晚 ${show(u.d)} 前用完，${u.left<0?`已經過期 ${-u.left} 天`:`還有 ${u.left} 天`}。${u.byOpen?'以開封日推算。':x.opened&&x.pao?'有效日期比開封後的期限早，以有效日期為準。':''}`+(x.opened&&x.qty>1?` 存起來會分成兩筆：開封 1 瓶、囤貨 ${x.qty-1} 瓶。`:'')}
+function form(x,id){editing=id||null;paoTouched=!!x.pao||!!id;const v={cat:'化妝水',...x};v.qty=v.qty||1;if(!paoTouched)v.pao=CATS[v.cat]?.[1]||12;
+ F.forEach(k=>setV(k,(k==='pao'||k==='life')&&!v[k]?'':v[k]));$('m2').checked=!!(v.mfg&&!v.exp);$('m1').checked=!$('m2').checked;
+ $('ft').textContent=id?'修改紀錄':'新增一瓶';$('more').hidden=!!id;$('del').hidden=!id;$('locs').innerHTML=locs(true).map(l=>`<button type="button" data-l="${esc(l)}">${esc(l)}</button>`).join('');sync();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function save(again){const x=read();if(!x.name){$('calc').textContent='先幫這瓶寫個品名。';$('name').focus();return}
+ const old=editing&&(local[editing]||remote[editing]);
+ const y={done:'',created:Date.now(),...old,...x,id:editing||newId()};
+ if(x.opened&&x.qty>1&&!old?.done){put({...y,opened:'',qty:x.qty-1});put({...y,id:newId(),qty:1,rem:''})}else put(y);
+ if(again){form({cat:x.cat,brand:x.brand,loc:x.loc});$('name').focus()}else $('dlg').close();toast(`「${x.name}」存好了`)}
+$('add').onclick=$('fab').onclick=()=>form({});const io=new IntersectionObserver(e=>$('fab').hidden=e.at(-1).isIntersecting);io.observe($('add'));$('close').onclick=()=>$('dlg').close();$('more').onclick=()=>save(true);
+$('f').onsubmit=e=>{e.preventDefault();save()};
+$('f').oninput=e=>{if(e.target.id==='pao')paoTouched=true;if(e.target.id==='cat'&&!paoTouched)setV('pao',CATS[$('cat').value]?.[1]||'');sync()};
+$('locs').onclick=e=>{const b=e.target.closest('[data-l]');if(b)$('loc').value=b.dataset.l};
+$('del').onclick=()=>{const x=local[editing]||remote[editing];$('dlg').close();if(x){drop(x.id);toast(`刪掉「${x.name}」了`,()=>put(x))}};
+$('q').oninput=render;
+$('drawers').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;group=group===b.dataset.g?'':b.dataset.g;place='';if(tab==='done')tab='all';fresh=group;render();fresh='';const still=matchMedia('(prefers-reduced-motion:reduce)').matches,g0=group;if(group)setTimeout(()=>{if(group===g0)$('tabs').scrollIntoView({behavior:still?'auto':'smooth'})},still?0:520)};
+$('places').onclick=e=>{if(e.target.closest('[data-gx]')){group='';render();return}const b=e.target.closest('[data-p]');if(b){place=b.dataset.p;render()}};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const x=local[b.dataset.id]||remote[b.dataset.id];if(!x)return;
+ const undo=()=>put(x);if($('d2').open)$('d2').close();
+ ({view:()=>view(x),edit:()=>form(x,x.id),again:()=>form({name:x.name,brand:x.brand,cat:x.cat,pao:x.pao,loc:x.loc,note:x.note}),
+ open:()=>{const y={...x,opened:today()},un=take(x,1,{opened:today()});toast(y.pao?`開封了，${show(due(y).d)} 前用完`:'記下開封日了',un)},
+ done:()=>{take(x,1,{done:today(),how:'used'});bye(x.id)},
+ toss:()=>{const u=due(x),n=u&&u.left<0?Q(x):1,un=take(x,n,{done:today(),how:'tossed'});if(x.opened)bye(x.id);else toast(`${n} 瓶沒用完，已收進紀錄`,un)},
+ flip:()=>{put({...x,how:x.how==='tossed'?'used':'tossed'});toast('改好了',undo)},
+ rem:()=>remind(x),
+ del:()=>{drop(x.id);toast(`刪掉「${x.name}」${Q(x)>1?` ${Q(x)} 瓶`:''}了`,undo)},
+ back:()=>{put({...x,done:'',how:'',again:''});toast('放回架上了',undo)}})[b.dataset.a]()});
+/* 備份：存成檔案／從檔案還原 */
+const memo=(k,v)=>{try{if(v===undefined)return localStorage.getItem(KEY+k);localStorage.setItem(KEY+k,v)}catch{return null}};
+async function backup(){const a=all();if(!a.length)return toast('還沒有紀錄可以備份');
+ const data=JSON.stringify({app:'bottle-notes',v:1,items:a},null,1),filename=`瓶瓶有期備份-${today()}.json`,ok=()=>{memo('-bk',today());render();toast(`備份好 ${a.length} 筆了`)};
+ try{if(window.claude?.use){if(!dl)throw 0;await dl.save({filename,data});return ok()}
+  const f=new File([data],filename,{type:'application/json'});
+  if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return ok()}
+  const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),4000);ok()
+ }catch(e){if(e?.code!=='declined'&&e?.name!=='AbortError')toast('這裡不能存檔，請用瀏覽器打開再試')}}
+$('bkout').onclick=backup;$('bkin').onclick=()=>$('bkf').click();
+$('bkf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text()),a=Array.isArray(o)?o:o.items;if(!Array.isArray(a))throw 0;const D=/^\d{4}-\d\d-\d\d$/,dt=v=>D.test(v)?v:'',L=[];
+ for(const r of a){if(!r?.name||!/^[a-z0-9]{4,40}$/.test(r.id))continue;L.push({id:r.id,name:String(r.name),brand:String(r.brand||''),cat:String(r.cat||'其他'),note:String(r.note||''),loc:String(r.loc||''),again:VD[r.again]?r.again:'',exp:dt(r.exp),mfg:dt(r.mfg),opened:dt(r.opened),done:dt(r.done),life:+r.life||0,pao:+r.pao||0,qty:Math.max(1,Math.floor(+r.qty)||1),how:r.how==='tossed'?'tossed':r.done?'used':'',rem:dt(r.rem),created:+r.created||Date.now()})}
+ if(!L.length)throw 0;const same=L.filter(x=>get(x.id)).length;mode='bk';
+ pane(`<h2>還原 ${L.length} 筆紀錄？</h2><p>${same?`其中 ${same} 筆這裡已經有了，會換成備份檔裡的內容。`:''}${all().length?'其他原有的紀錄不會動。':'還原後就能接著用。'}</p><div class="ways"><button class="main" id="bkgo">還原</button></div>`);
+ $('bkgo').onclick=()=>{$('d2').close();L.forEach(put);toast(`還原了 ${L.length} 筆紀錄`)}}
+ catch{toast('這不是瓶瓶有期的備份檔')}};
+/* 只存在這支手機時，記滿 5 筆且超過 30 天沒備份才提醒 */
+function nudge(){const n=all().length,b=memo('-bk'),z=memo('-bkz'),old=d=>num(today())-num(d);const on=!window.claude?.use&&n>=5&&(!b||old(b)>=30)&&(!z||old(z)>=14);$('nudge').hidden=!on;
+ if(on)$('nudge').innerHTML=`<p>${b?`已經 ${old(b)} 天沒備份了`:`記了 ${n} 筆，還沒備份過`}<small>紀錄只存在這支手機，清除瀏覽資料就會不見。</small></p><div><button class="main" id="nb">現在備份</button><button id="nz">晚點再說</button></div>`}
+$('nudge').onclick=e=>{if(e.target.id==='nb')backup();if(e.target.id==='nz'){memo('-bkz',today());nudge()}};
+/* 面板 */
+const pane=h=>{$('pan').innerHTML=h;if(!$('d2').open)$('d2').showModal()};
+$('x2').onclick=()=>$('d2').close();$('d2').onclick=e=>{if(e.target===$('d2'))$('d2').close()};
+const get=id=>local[id]||remote[id];
+const vote=x=>`<div class="vote">${Object.entries(VD).map(([k,t])=>`<button data-v="${k}" data-id="${esc(x.id)}" aria-pressed="${x.again===k}">${t}</button>`).join('')}</div>`;
+let mode='';
+function bye(id){const x=get(id);mode='bye';const n=x.opened?num(x.done)-num(x.opened)+1:0;
+ pane(`<div class="bye"><div class="arch">${pic(x.cat,x.how==='tossed'?.3:0)}</div><h2>${x.how==='tossed'?'下次挑小瓶一點':'又用完一瓶'}</h2><p>「${esc(x.name)}」${n>0?`陪了你 ${n} 天`:'收進紀錄了'}</p><p style="margin-top:14px;color:var(--ink)">下次還買嗎？</p></div>${vote(x)}<div class="ways"><button data-a="back" data-id="${esc(x.id)}">按錯了，放回架上</button></div>`)}
+function view(x){mode='view';const u=due(x),l=u&&leftTxt(u.left),b=(a,t)=>`<button data-a="${a}" data-id="${esc(x.id)}">${t}</button>`,li=(k,v)=>v?`<li><span>${k}</span><div style="text-align:right;overflow-wrap:anywhere">${v}</div></li>`:'',used=x.opened?num(x.done||today())-num(x.opened)+1:0,
+ p=!x.done&&u&&x.opened&&num(u.d)>num(x.opened)?Math.max(3,Math.min(100,(num(today())-num(x.opened))/(num(u.d)-num(x.opened))*100)):0;
+ pane(`<div class="hero"><div class="arch">${pic(x.cat,x.done&&x.how!=='tossed'?0:lvl(u))}</div><div><h2>${esc(x.name)}</h2><p>${[x.brand,x.cat].filter(Boolean).map(esc).join('・')}</p><strong class="${!x.done&&u&&u.left<=30?'hot':''}">${x.done?(x.how==='tossed'?'沒用完就丟':'用完了'):u?u.left?l.join(' '):'今天到期':'日期待補'}</strong></div></div>
+ ${p?`<div class="road"><div><i class="${u.left<=30?'r':''}" style="width:${p}%"></i></div><p><span>${show(x.opened)} 開封</span><span>${show(u.d)} 前用完</span></p></div>`:''}
+ <ul class="rows" style="margin-top:12px">${li('最晚用完',!x.done&&u&&!p?show(u.d):'')}${li('有效日期',x.exp?show(x.exp):x.mfg&&x.life?`${show(addM(x.mfg,x.life))}（製造日＋${x.life} 個月）`:'')}${li('開封後可用',x.pao?`${x.pao} 個月`:'')}${li(x.done?'用了多久':'已經用了',used>0?`${used} 天`:'')}${li('離開架上',x.done?show(x.done):'')}${li('放在哪裡',x.done?'':esc(x.loc||''))}${li('數量',!x.done&&!x.opened?`${Q(x)} 瓶未開封`:'')}${li('備註',esc(x.note))}</ul>
+ ${x.done?`<p style="margin:16px 0 0">下次還買嗎？</p>${vote(x)}`:''}
+ <div class="do">${x.done?b('again','再買一瓶')+b('back','放回架上')+b('flip',x.how==='tossed'?'其實有用完':'其實沒用完'):(x.opened?b('done','用完了'):b('open',Q(x)>1?'拆一瓶':'今天開封'))+(u&&u.left>0?b('rem',x.rem===u.d?'已加提醒':x.rem?'更新提醒':'提醒我'):'')+b('toss','沒用完就丟')}${b('edit','編輯')}${b('del','刪除')}</div>`)}
+/* 同名只留最近一次的評價 */
+const past=c=>{const m={};all().filter(x=>x.done&&(!c||x.cat===c)).sort((a,b)=>a.done.localeCompare(b.done)).forEach(x=>{const o=m[x.name];m[x.name]={...x,again:x.again||o?.again||''}});return Object.values(m).reverse()};
+let pcat='';
+function check(){const use=all().filter(x=>!x.done),of=c=>use.filter(x=>x.cat===c),sealed=a=>sum(a.filter(x=>!x.opened)),cs=[...new Set([...Object.keys(CATS),...use.map(x=>x.cat)])];
+ const want=past().filter(x=>x.again==='yes'&&!use.some(y=>y.name===x.name)),buy=x=>`<button class="line" style="flex:none;align-self:center" data-a="again" data-id="${esc(x.id)}">買了</button>`;
+ let out='<p class="none" style="padding:14px 0 0">點一下想買的種類，看看家裡還有什麼。</p>'+(want.length?`<h2 style="margin:22px 0 4px">回購清單</h2><p class="hint" style="margin:0">說過會回購、現在架上沒有的</p><ul class="rows">${want.map(x=>`<li><div>${esc(x.name)}<br><small>${[x.brand,x.cat].filter(Boolean).map(esc).join('・')}</small></div>${buy(x)}</li>`).join('')}</ul>`:'');
+ if(pcat){const old=past(pcat),a=of(pcat).sort((p,q)=>(due(p)?.d||'9').localeCompare(due(q)?.d||'9')),n=sealed(a),ok=sum(a.filter(x=>!x.opened&&!(due(x)?.left<0))),o=sum(a)-n,y=today().slice(0,4),t=sum(all().filter(x=>x.cat===pcat&&x.how==='tossed'&&x.done.startsWith(y)));
+ out=`<div class="say"><b>${ok?`還有 ${ok} 瓶沒開，先用家裡的`:n?'囤的都過期了':o?`沒有囤貨，${o} 瓶正在用`:'家裡沒有，可以買'}</b>${[ok&&o&&`另外有 ${o} 瓶正在用`,t&&`今年有 ${t} 瓶沒用完就丟`].filter(Boolean).join('，')}</div><ul class="rows">${a.map(x=>{const u=due(x);return `<li><div>${esc(x.name)}${x.brand||x.loc?`<br><small>${[x.brand,x.loc].filter(Boolean).map(esc).join('・')}</small>`:''}</div><span>${x.opened?'使用中':`未開 ${Q(x)} 瓶`}<br>${u?u.left<0?'已過期':leftTxt(u.left).join(' '):'日期待補'}</span></li>`}).join('')}</ul>${old.length?`<h2 style="margin:20px 0 4px">以前用過</h2><ul class="rows">${old.map(x=>`<li><div>${esc(x.name)}</div>${VD[x.again]?`<span class="vd ${x.again==='no'?'no':''}" style="align-self:center">${VD[x.again]}</span>`:'<span>沒評價</span>'}</li>`).join('')}</ul>`:''}`}
+ pane(`<h2>買前查一下</h2><div class="cats">${cs.map(c=>{const n=sealed(of(c)),o=sum(of(c))-n;return `<button data-c="${esc(c)}" aria-pressed="${c===pcat}">${esc(c)}${n+o?` ${n+o}`:''}</button>`}).join('')}</div>${out}`)}
+$('chk').onclick=()=>{pcat='';check()};
+let year;
+function review(){const A=all(),now=+today().slice(0,4),D=A.filter(x=>x.done&&x.done.startsWith(year)),us=D.filter(x=>x.how!=='tossed'),ts=D.filter(x=>x.how==='tossed'),op=A.filter(x=>x.opened?.startsWith(year)),first=Math.min(now,...A.flatMap(x=>[x.done,x.opened]).filter(Boolean).map(d=>+d.slice(0,4)));
+ const cs=[...new Set(D.map(x=>x.cat))].map(c=>[c,sum(us.filter(x=>x.cat===c)),sum(ts.filter(x=>x.cat===c))]).sort((a,b)=>b[1]+b[2]-a[1]-a[2]),mx=Math.max(1,...cs.map(c=>c[1]+c[2]));
+ const sp=us.filter(x=>x.opened&&x.done>=x.opened).map(x=>[x,num(x.done)-num(x.opened)]).sort((a,b)=>a[1]-b[1]),avg=sp.length&&Math.round(sp.reduce((n,s)=>n+s[1],0)/sp.length);
+ pane(`<div class="yy"><button data-y="-1" aria-label="前一年" ${year<=first?'disabled':''}>←</button><h2>${year} 年回顧</h2><button data-y="1" aria-label="後一年" ${year>=now?'disabled':''}>→</button></div>
+ <div class="big"><div><b>${sum(us)}</b>瓶用完</div><div><b class="hot">${sum(ts)}</b>瓶沒用完</div><div><b>${sum(op)}</b>瓶開封</div></div>
+ ${us.length?`<h2>收集到的空瓶</h2><div class="gone">${us.slice(0,40).map(x=>pic(x.cat,0)).join('')}</div>`:''}
+ ${D.length?`<h2>各種類的下場</h2>${cs.map(([c,a,b])=>`<div class="b"><p><span>${esc(c)}</span><span>${[a&&`用完 ${a}`,b&&`沒用完 ${b}`].filter(Boolean).join('、')}</span></p><div><i style="width:${a/mx*100}%"></i><u style="width:${b/mx*100}%"></u></div></div>`).join('')}
+ ${avg?`<div class="say">從開封到用完，平均一瓶花 ${avg} 天。${sp.length>1?`最快的是「${esc(sp[0][0].name)}」，${sp[0][1]} 天。`:''}</div>`:''}
+ ${ts.length?`<h2 style="margin-top:18px">沒用完就丟的</h2><ul class="rows">${ts.map(x=>`<li><div>${esc(x.name)}</div><span>${Q(x)} 瓶・${show(x.done)}</span></li>`).join('')}</ul>`:''}`:'<p class="none">這一年還沒有紀錄。之後按「用完了」或「沒用完就丟」，就會累積在這裡。</p>'}`)}
+$('yr').onclick=()=>{year=+today().slice(0,4);review()};
+
+/* 行事曆提醒：到期前幾天、自己選的時間 */
+let lead=30,tm='09:00',rx=null,dl=null;try{tm=/^\d\d:\d\d$/.test(localStorage.getItem(KEY+'-time'))?localStorage.getItem(KEY+'-time'):tm;lead=+localStorage.getItem(KEY+'-lead')||30}catch{}
+const plus=(s,n)=>new Date((num(s)+n)*864e5).toISOString().slice(0,10),cd=s=>s.replaceAll('-','');
+const when=d=>{const a=plus(d,-lead),t=plus(today(),1);return a>t?a:t};
+const words=x=>{const d=due(x).d;return[`「${x.name}」${show(d)} 前要用完`,[x.brand,x.cat,Q(x)>1?`共 ${Q(x)} 瓶`:'',x.note].filter(Boolean).join('\n')]};
+const ics=a=>{const e=t=>t.replace(/\\/g,'\\\\').replace(/([;,])/g,'\\$1').replace(/\r?\n/g,'\\n'),fold=l=>([...l].join('').match(/.{1,18}/gsu)||[]).join('\r\n '),st=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//jar-expiry//TW','CALSCALE:GREGORIAN','METHOD:PUBLISH',...a.flatMap(x=>{const w=cd(when(due(x).d)),[t,n]=words(x);return['BEGIN:VEVENT',`UID:${x.id}@jar-expiry`,`DTSTAMP:${st}`,`DTSTART:${w}T${tm.replace(':','')}00`,'DURATION:PT15M','SUMMARY:'+e(t),'DESCRIPTION:'+e(n),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:'+e(t),'END:VALARM','END:VEVENT']}),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'};
+const able=()=>all().filter(x=>!x.done&&due(x)?.left>0);
+const gurl=x=>{const [t,n]=words(x),w=cd(when(due(x).d));return 'https://calendar.google.com/calendar/render?'+esc(new URLSearchParams({action:'TEMPLATE',text:t,details:n,dates:`${w}T${tm.replace(':','')}00/${w}T${tm.replace(':','')}00`,ctz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Taipei'}))};
+let picked=null;
+const showing=()=>(rx?[get(rx.id)]:able()).filter(x=>x&&due(x)?.left>0).sort((a,b)=>when(due(a).d).localeCompare(when(due(b).d)));
+const chosen=()=>showing().filter(x=>picked.has(x.id));
+const dayTxt=d=>d===plus(today(),1)?'明天':d.slice(0,4)===today().slice(0,4)?d.slice(5).replace('-','/'):show(d);
+function remind(x){rx=x;picked=new Set(showing().filter(y=>x||y.rem!==due(y).d).map(y=>y.id));sheet()}
+function sheet(){mode='rem';const a=showing(),n=chosen().length;
+ if(!a.length)return pane('<h2>到時候提醒我</h2><p class="none">目前沒有要提醒的瓶罐。先新增一瓶、填好日期就會出現在這裡。</p>');
+ pane(`<h2>到時候提醒我</h2><div class="rmset"><label>到期前<select id="lead">${[7,14,30,60,90].map(d=>`<option value="${d}" ${d===lead?'selected':''}>${d} 天</option>`).join('')}</select></label><label>提醒時間<input type="time" id="rmt" value="${tm}"></label></div>
+ <div class="rml">${a.map(y=>{const d=due(y).d,done=y.rem===d;return `<label><input type="checkbox" value="${esc(y.id)}" ${picked.has(y.id)?'checked':''}><span class="arch">${pic(y.cat,lvl(due(y)))}</span><span class="t">${esc(y.name)}<small>${show(d)} 到期${done?'・已加過':''}</small></span><span class="d">${dayTxt(when(d))}<small>通知</small></span></label>`}).join('')}</div>
+ <button class="main wide" id="goics" ${n?'':'disabled'}>${n?`把 ${n} 個提醒加到行事曆`:'先勾選要提醒的'}</button>
+ ${a.some(y=>y.rem===due(y).d)?'<p class="hint" style="margin:10px 0 0">已經加過的預設不勾，避免重複通知。</p>':''}${a.some(y=>y.rem&&y.rem!==due(y).d)?'<p class="hint" style="margin:10px 0 0">有瓶子的期限變了，加新的提醒後，記得刪掉行事曆裡舊的那則。</p>':''}
+ <details id="oth"><summary>改用 Google 日曆</summary><div><button class="line" id="viag">一瓶一瓶加到 Google 日曆</button></div></details>`)}
+/* Google 日曆一次只能加一筆 */
+let glist=[];
+function google(){mode='g';pane(`<h2>加到 Google 日曆</h2><p class="hint" style="margin:0 0 6px">一次只能加一筆。按「加入」，在 Google 日曆按「儲存」，再回來按下一個。</p><ul class="rows">${glist.map(get).filter(Boolean).map(y=>`<li><div>${esc(y.name)}<br><small>${dayTxt(when(due(y).d))} ${tm}</small></div><a class="line gl" target="_blank" rel="noopener" data-g="${esc(y.id)}" href="${gurl(y)}">${y.rem===due(y).d?'已加入':'加入'}</a></li>`).join('')}</ul>`)}
+$('remall').onclick=()=>remind(null);
+const mark=a=>a.forEach(x=>put({...x,rem:due(x).d}));
+/* 放在自己網站時，/ics 會把提醒轉成手機認得的行事曆，直接跳出「加入全部」 */
+let server=false;if(!window.claude?.use&&/^https?:/.test(location.protocol))fetch('/ics',{cache:'no-store'}).then(r=>server=!!r.headers.get('x-bn-ics')).catch(()=>{});
+function post(txt){const f=document.createElement('form'),t=document.createElement('textarea');f.method='POST';f.action='/ics';f.style.display='none';t.name='ics';t.value=txt;f.append(t);document.body.append(f);f.submit();setTimeout(()=>f.remove(),1000)}
+async function saveIcs(){const a=chosen(),data=ics(a),filename='瓶瓶有期提醒.ics';if(!a.length)return;
+ if(!window.claude?.use&&/Android/i.test(navigator.userAgent)){glist=a.map(x=>x.id);return google()}
+ if(server){mark(a);$('d2').close();return post(data)}
+ try{if(dl)await dl.save({filename,data});else if(!window.claude?.use){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));l.download=filename;l.click()}else throw{code:'unavailable'};
+ mark(a);$('d2').close();toast('打開這個檔案，就能加進行事曆')}
+ catch(e){toast(e?.code==='declined'?'沒有加入，想要再按一次':'這裡不能存檔，請改用 Google 日曆')}}
+$('pan').addEventListener('click',e=>{const c=e.target.closest('[data-c]'),y=e.target.closest('[data-y]');
+ const v=e.target.closest('[data-v]');
+ if(v){const x=get(v.dataset.id);if(!x)return;const y={...x,again:x.again===v.dataset.v?'':v.dataset.v};put(y);if(mode==='view')view(y);else{$('d2').close();toast(`記下了：${VD[y.again]||'沒評價'}`)}}else if(c){pcat=pcat===c.dataset.c?'':c.dataset.c;check()}else if(y){year+=+y.dataset.y;review()}else if(e.target.id==='goics')saveIcs();else if(e.target.dataset.g){const g=get(e.target.dataset.g);if(g){mark([g]);e.target.textContent='已加入'}}else if(e.target.id==='viag'){glist=chosen().map(x=>x.id);if(glist.length)google();else toast('先勾選要提醒的')}});
+$('pan').addEventListener('change',e=>{const t=e.target,keepIt=(k,v)=>{try{localStorage.setItem(KEY+k,v)}catch{}};
+ if(t.id==='lead'){lead=+t.value;keepIt('-lead',lead);sheet()}else if(t.id==='rmt'){tm=t.value||'09:00';keepIt('-time',tm)}else if(t.type==='checkbox'){t.checked?picked.add(t.value):picked.delete(t.value);const n=chosen().length,b=$('goics');b.disabled=!n;b.textContent=n?`把 ${n} 個提醒加到行事曆`:'先勾選要提醒的'}});
+window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+/* 使用導覽 */
+const PAO='<div class="pao"><svg viewBox="0 0 66 60" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 26h42v26a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z"/><path d="m9 17 42-11 2.2 8L11 25z"/><text x="33" y="47" text-anchor="middle" font-size="16" fill="currentColor" stroke="none">12M</text></svg><span>包裝背面有這個「開蓋罐子」，12M 就是開封後 12 個月內用完。</span></div>';
+const T=[[null,'歡迎來到瓶瓶有期','把家裡的保養品、化妝品記進來，它會告訴你哪瓶該先用完，不再放到過期才發現。',()=>'<img class="lg" alt="" src="data:image/webp;base64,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">'],
+['#add','從這裡新增第一瓶','填品名、有效日期就好。已經開封的，再填開封日，它會用比較早的那天當期限。',()=>PAO],
+[()=>$('shelf').hidden?$('empty'):$('shelf'),'最該先用的，擺在檯面上','瓶子裡剩得越少，代表離到期越近。紅色標籤是今天到期或已經過期的。'],
+['#vanity','其他的收在抽屜裡','依種類自動歸位，點一格就只看那一類。'],
+['.tools','買之前，先查一下','看看家裡還有幾瓶沒開、哪瓶說過不買了。「全部提醒」可以把到期日加進手機行事曆，時間到就會通知你。'],
+['#bkbox','記得備份',()=>window.claude?.use?'換到別的地方用時，把紀錄存成檔案帶過去就好。':'紀錄只存在這支手機的瀏覽器裡，不會存到網站上，別人也看不到。偶爾在這裡存成檔案，換手機也不怕。']];
+/* 加到主畫面：只在自己的網站、還沒加過時出現。iPhone 主畫面版和 Safari 的紀錄是分開的，所以要先加再記 */
+const solo=matchMedia('(display-mode:standalone)').matches||navigator.standalone,apple=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),droid=/Android/i.test(navigator.userAgent);
+if(!window.claude?.use&&!solo&&(apple||droid)){const li=(i,t)=>`<li><svg viewBox="0 0 24 24">${i}</svg><span>${t}</span></li>`,plus='<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>';
+ T.push([null,'最後，放到主畫面',apple?'先加到主畫面，再從那個圖示打開開始記。主畫面版和 Safari 裡的紀錄是分開的，也比較不會被系統清掉。':'像 App 一樣，從主畫面點一下就能打開。',()=>`${T[0][3]()}<ol class="how">${apple?li('<path d="M12 15V3.5M8 7l4-4 4 4M8 10H5.5v11h13V10H16"/>','點 Safari 的分享按鈕，有些版本收在「⋯」裡'):li('<path d="M12 5v.01M12 12v.01M12 19v.01"/>','點 Chrome 右上角的選單')}${li(plus,apple?'往下滑，選「加入主畫面」':'選「加到主畫面」')}</ol><p style="font-size:14px;color:var(--soft)">從 LINE 或 IG 打開的話，先改用${apple?' Safari':' Chrome'} 打開。</p>`])}
+if(!window.claude?.use)navigator.storage?.persist?.().catch(()=>{});
+let ti=0;
+function step(i){ti=i;const [q,h,p,x]=T[i],e=typeof q==='function'?q():q&&document.querySelector(q),c=$('tcard'),o=$('hole');
+ if(e){const t=e.getBoundingClientRect(),y=scrollY+t.top-Math.max(70,(innerHeight*.42-t.height)/2);scrollTo(0,Math.max(0,y))}else scrollTo(0,0);
+ const ex=x?x():'',[pre,post]=e?['',ex]:ex.includes('<ol')?[ex.slice(0,ex.indexOf('<ol')),ex.slice(ex.indexOf('<ol'))]:[ex,''];c.innerHTML=`${pre}<h2>${h}</h2><p>${typeof p==='function'?p():p}</p>${post}<div class="pg"><span class="dots">${T.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</span>${i<T.length-1?'<button data-t0>略過</button>':''}<button class="main" data-t1>${i<T.length-1?'下一步':'開始使用'}</button></div>`;
+ const b=e?.getBoundingClientRect();if(!b){Object.assign(o.style,{left:'50%',top:'50%',width:0,height:0});Object.assign(c.style,{top:'50%',bottom:'',transform:'translateY(-50%)'})}
+ else{const L=Math.max(6,b.left-6),W=Math.min(innerWidth-L-6,b.width+12);Object.assign(o.style,{left:L+'px',top:b.top-6+'px',width:W+'px',height:b.height+12+'px'});c.style.transform='';const H=c.offsetHeight,below=b.bottom+20;
+  if(below+H<innerHeight-12)Object.assign(c.style,{top:below+'px',bottom:''});else if(b.top-20-H>12)Object.assign(c.style,{top:b.top-20-H+'px',bottom:''});else Object.assign(c.style,{top:'',bottom:'16px'})}
+ c.focus({preventScroll:true})}
+const tour=()=>{$('toast').hidden=true;$('tour').hidden=false;document.documentElement.style.overflow='hidden';step(0)},endTour=()=>{$('tour').hidden=true;document.documentElement.style.overflow='';memo('-tour','1');scrollTo(0,0)};
+$('help').onclick=tour;$('tcard').onclick=e=>{if(e.target.closest('[data-t0]'))endTour();else if(e.target.closest('[data-t1]'))ti<T.length-1?step(ti+1):endTour()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tour').hidden)endTour()});addEventListener('resize',()=>{if(!$('tour').hidden)step(ti)});
+const start=d=>{render();connect();if(d?.form){form(d.form,d.id);paoTouched=d.pt}else if(!memo('-tour'))setTimeout(()=>{if(!$('dlg').open&&!$('d2').open)tour()},700)};
+window.claude?.hot?.snapshot?.(()=>$('dlg').open?{form:read(),id:editing,pt:paoTouched}:{});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}</script>
+</body></html>
