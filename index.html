@@ -95,7 +95,7 @@ input,select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 .tools svg{width:30px;height:30px;fill:none;stroke:var(--main);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 select{appearance:none;-webkit-appearance:none;padding-left:12px;padding-right:27px;text-overflow:ellipsis;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a5606f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 6px center/19px no-repeat}
 input:not([type=radio],[type=checkbox]),select{height:50px}
-input[type=date],input[type=time]{text-align:left}input::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:100%;max-width:100%;text-align:left}label>input[type=date],label>input[type=time]{display:flex;align-items:center}input::-webkit-date-and-time-value{text-align:left;margin:0}
 @supports(-webkit-touch-callout:none){input[type=date].no::before{content:"點一下選日期";color:var(--soft);opacity:.75}}
 .bar{margin:0 0 10px}#q{border-radius:24px;padding-inline:20px}
 #tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;max-width:460px}
@@ -143,7 +143,7 @@ details div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 </main></div>
 
 <style>
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:calc(97dvh - env(safe-area-inset-top,0px));margin:auto auto 0;border-radius:22px 22px 0 0}
+dialog{overflow:hidden auto;border:0;padding:0;background:var(--bg);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:calc(97dvh - env(safe-area-inset-top,0px));margin:auto auto 0;border-radius:22px 22px 0 0}
 @media(min-width:620px){dialog{margin:auto;border-radius:22px}}
 dialog::backdrop{background:#2a0a14a6}
 form{padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
